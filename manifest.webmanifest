@@ -1,0 +1,17 @@
+{
+  "name": "Simulador Bioacústico de Canto Aviar",
+  "short_name": "Canto Aviar",
+  "description": "Simulador realista de siringe dual, tracto vocal por especie y teclado musical.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1117",
+  "theme_color": "#0b1117",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

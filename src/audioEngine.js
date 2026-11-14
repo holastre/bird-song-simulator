@@ -1,0 +1,1049 @@
+/**
+ * Bioacoustic Bird Song Synthesizer (Web Audio API)
+ * Models a dual-source avian syrinx, air sacs (breath pressure & noise),
+ * trachea resonance, oropharynx tracking filter, beak radiation filter,
+ * and outdoor forest impulse-response reverb.
+ */
+
+export const SPECIES_PRESETS = {
+  nightingale: {
+    name: 'Ruiseñor común',
+    baseFreq: 2550,
+    pitchSemitones: 0,
+    syrinx: { dualVoice: 0.45, harmonicRichness: 0.25 },
+    airsacs: { pressure: 1.05, tempo: 1.05 },
+    trachea: { resonance: 0.55, lengthFactor: 1.0 },
+    throat: { filterTracking: 0.85, openness: 0.65 },
+    beak: { aperture: 0.78, beakMod: 0.7 },
+    head: { vibratoDepth: 0.35, vibratoRate: 12 },
+    motifWeights: ['nightingaleCrescendo', 'whistle', 'duet', 'warble']
+  },
+  blackbird: {
+    name: 'Mirlo común',
+    baseFreq: 1850,
+    pitchSemitones: -2,
+    syrinx: { dualVoice: 0.22, harmonicRichness: 0.14 },
+    airsacs: { pressure: 0.95, tempo: 0.78 },
+    trachea: { resonance: 0.72, lengthFactor: 1.18 },
+    throat: { filterTracking: 0.92, openness: 0.55 },
+    beak: { aperture: 0.65, beakMod: 0.5 },
+    head: { vibratoDepth: 0.25, vibratoRate: 7.5 },
+    motifWeights: ['blackbirdFlute', 'whistle', 'blackbirdFlute', 'chirp']
+  },
+  canary: {
+    name: 'Canario doméstico',
+    baseFreq: 3450,
+    pitchSemitones: 3,
+    syrinx: { dualVoice: 0.55, harmonicRichness: 0.32 },
+    airsacs: { pressure: 1.15, tempo: 1.45 },
+    trachea: { resonance: 0.42, lengthFactor: 0.82 },
+    throat: { filterTracking: 0.8, openness: 0.75 },
+    beak: { aperture: 0.88, beakMod: 0.85 },
+    head: { vibratoDepth: 0.55, vibratoRate: 18 },
+    motifWeights: ['canaryTour', 'crescendoTrill', 'trill', 'duet']
+  },
+  thrush: {
+    name: 'Zorzal patagónico',
+    baseFreq: 2150,
+    pitchSemitones: -1,
+    syrinx: { dualVoice: 0.35, harmonicRichness: 0.28 },
+    airsacs: { pressure: 1.0, tempo: 0.9 },
+    trachea: { resonance: 0.64, lengthFactor: 1.1 },
+    throat: { filterTracking: 0.82, openness: 0.62 },
+    beak: { aperture: 0.72, beakMod: 0.6 },
+    head: { vibratoDepth: 0.3, vibratoRate: 9 },
+    motifWeights: ['thrushPhrase', 'warble', 'whistle', 'thrushPhrase']
+  },
+  wren: {
+    name: 'Chochín / Ratona',
+    baseFreq: 3900,
+    pitchSemitones: 5,
+    syrinx: { dualVoice: 0.4, harmonicRichness: 0.42 },
+    airsacs: { pressure: 1.25, tempo: 1.65 },
+    trachea: { resonance: 0.35, lengthFactor: 0.72 },
+    throat: { filterTracking: 0.7, openness: 0.8 },
+    beak: { aperture: 0.92, beakMod: 0.9 },
+    head: { vibratoDepth: 0.45, vibratoRate: 20 },
+    motifWeights: ['wrenCascade', 'trill', 'chirp', 'warble']
+  },
+  duck: {
+    name: 'Ánade real (Pato)',
+    baseFreq: 340,
+    pitchSemitones: 0,
+    syrinx: { dualVoice: 0.25, harmonicRichness: 0.72 },
+    airsacs: { pressure: 1.2, tempo: 1.0 },
+    trachea: { resonance: 0.82, lengthFactor: 1.28 },
+    throat: { filterTracking: 0.65, openness: 0.5 },
+    beak: { aperture: 0.75, beakMod: 0.8 },
+    head: { vibratoDepth: 0.12, vibratoRate: 14 },
+    motifWeights: ['quack', 'quack', 'quack']
+  },
+  goose: {
+    name: 'Ganso común',
+    baseFreq: 210,
+    pitchSemitones: 0,
+    syrinx: { dualVoice: 0.35, harmonicRichness: 0.78 },
+    airsacs: { pressure: 1.35, tempo: 0.78 },
+    trachea: { resonance: 0.9, lengthFactor: 1.4 },
+    throat: { filterTracking: 0.6, openness: 0.45 },
+    beak: { aperture: 0.8, beakMod: 0.65 },
+    head: { vibratoDepth: 0.1, vibratoRate: 10 },
+    motifWeights: ['honk', 'honk', 'quack']
+  }
+};
+
+export class BirdAudioEngine {
+  constructor() {
+    this.ctx = null;
+    this.analyser = null;
+    this.masterGain = null;
+    this.dryGain = null;
+    this.wetGain = null;
+    this.convolver = null;
+    this.noiseBuffer = null;
+
+    this.isPlaying = false;
+    this.loopTimer = null;
+    this.speciesKey = 'nightingale';
+    this.activeNotes = new Map();
+
+    // Ambient soundscape state
+    this.ambienceEnabled = false;
+    this.ambienceHabitat = 'forest';
+    this.ambienceGain = null;
+    this.ambienceFilter = null;
+    this.ambienceSource = null;
+    this.ambienceLfo = null;
+
+    // WAV recorder state
+    this.isRecordingWav = false;
+    this.recordedChunks = [];
+    this.recorderNode = null;
+    this.recorderSilentGain = null;
+
+    // Deep copy of current parameters
+    this.params = JSON.parse(JSON.stringify(SPECIES_PRESETS.nightingale));
+    this.reverbMix = 0.35;
+
+    // Telemetry for SVG animation
+    this.telemetry = {
+      amplitude: 0,
+      beakOpen: 0,
+      pitchHz: 2400,
+      phraseLabel: 'En espera'
+    };
+
+    this.onPhraseChange = null;
+  }
+
+  ensureContext() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AudioCtx();
+
+      this.masterGain = this.ctx.createGain();
+      this.masterGain.gain.value = 0.75;
+
+      this.analyser = this.ctx.createAnalyser();
+      this.analyser.fftSize = 2048;
+      this.analyser.smoothingTimeConstant = 0.72;
+
+      this.dryGain = this.ctx.createGain();
+      this.wetGain = this.ctx.createGain();
+      this.convolver = this.ctx.createConvolver();
+      this.convolver.buffer = this._createForestImpulse(1.6, 2.8);
+      this.noiseBuffer = this._createNoiseBuffer(2.0);
+
+      this.dryGain.gain.value = 1 - this.reverbMix * 0.4;
+      this.wetGain.gain.value = this.reverbMix * 0.55;
+
+      this.masterGain.connect(this.dryGain);
+      this.masterGain.connect(this.convolver);
+      this.convolver.connect(this.wetGain);
+
+      this.dryGain.connect(this.analyser);
+      this.wetGain.connect(this.analyser);
+      this.analyser.connect(this.ctx.destination);
+    }
+
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  }
+
+  _createForestImpulse(duration, decay) {
+    const rate = this.ctx.sampleRate;
+    const length = Math.floor(rate * duration);
+    const impulse = this.ctx.createBuffer(2, length, rate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = impulse.getChannelData(ch);
+      for (let i = 0; i < length; i++) {
+        const t = i / length;
+        // Early forest reflections + soft tail
+        const env = Math.pow(1 - t, decay) * (i < rate * 0.04 ? 0.5 : 1.0);
+        data[i] = (Math.random() * 2 - 1) * env;
+      }
+    }
+    return impulse;
+  }
+
+  _createNoiseBuffer(duration) {
+    const rate = this.ctx.sampleRate;
+    const length = Math.floor(rate * duration);
+    const buffer = this.ctx.createBuffer(1, length, rate);
+    const data = buffer.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < length; i++) {
+      const white = Math.random() * 2 - 1;
+      b0 = 0.99765 * b0 + white * 0.0990460;
+      b1 = 0.96300 * b1 + white * 0.2965164;
+      b2 = 0.57000 * b2 + white * 1.0526913;
+      data[i] = (b0 + b1 + b2 + white * 0.1848) * 0.12;
+    }
+    return buffer;
+  }
+
+  setSpecies(key) {
+    if (!SPECIES_PRESETS[key]) return;
+    this.speciesKey = key;
+    this.params = JSON.parse(JSON.stringify(SPECIES_PRESETS[key]));
+  }
+
+  setReverb(val) {
+    this.reverbMix = val;
+    if (this.ctx) {
+      this.dryGain.gain.setTargetAtTime(1 - val * 0.4, this.ctx.currentTime, 0.05);
+      this.wetGain.gain.setTargetAtTime(val * 0.55, this.ctx.currentTime, 0.05);
+    }
+  }
+
+  getEffectiveBaseFreq() {
+    const semitoneRatio = Math.pow(2, this.params.pitchSemitones / 12);
+    return Math.max(120, Math.min(8500, this.params.baseFreq * semitoneRatio));
+  }
+
+  getTransposedNoteFreq(baseNoteHz) {
+    const semitoneRatio = Math.pow(2, this.params.pitchSemitones / 12);
+    return Math.max(80, Math.min(9500, baseNoteHz * semitoneRatio));
+  }
+
+  startSinging() {
+    this.ensureContext();
+    if (this.isPlaying) return;
+    this.isPlaying = true;
+    this._scheduleNextPhrase();
+  }
+
+  stopSinging() {
+    this.isPlaying = false;
+    if (this.loopTimer) {
+      clearTimeout(this.loopTimer);
+      this.loopTimer = null;
+    }
+    this._updatePhraseLabel('En espera');
+  }
+
+  triggerSinglePhrase() {
+    this.ensureContext();
+    const dur = this._playRandomPhrase();
+    return dur;
+  }
+
+  _updatePhraseLabel(label) {
+    this.telemetry.phraseLabel = label;
+    if (this.onPhraseChange) this.onPhraseChange(label);
+  }
+
+  _scheduleNextPhrase() {
+    if (!this.isPlaying) return;
+    const phraseDuration = this._playRandomPhrase();
+    const tempo = this.params.airsacs.tempo;
+    const pauseSec = (0.35 + Math.random() * 0.85) / Math.sqrt(tempo);
+    this.loopTimer = setTimeout(() => {
+      this._scheduleNextPhrase();
+    }, (phraseDuration + pauseSec) * 1000);
+  }
+
+  _playRandomPhrase() {
+    const weights = this.params.motifWeights || ['whistle', 'trill', 'warble', 'duet'];
+    const type = weights[Math.floor(Math.random() * weights.length)];
+    const now = this.ctx.currentTime + 0.03;
+    const tempo = this.params.airsacs.tempo;
+
+    const handlers = {
+      whistle: ['Silbido melódico', () => this._synthWhistlePhrase(now, tempo)],
+      trill: ['Trino rápido (FM)', () => this._synthTrillPhrase(now, tempo, false)],
+      crescendoTrill: ['Trino en crescendo', () => this._synthTrillPhrase(now, tempo, true)],
+      warble: ['Gorjeo articulado', () => this._synthWarblePhrase(now, tempo)],
+      duet: ['Dúo de siringe dual', () => this._synthDualSyrinxPhrase(now, tempo)],
+      quack: ['Graznido nasal (Cuac)', () => this._synthQuackPhrase(now, tempo)],
+      honk: ['Trompeteo nasal (Honk)', () => this._synthHonkPhrase(now, tempo)],
+      nightingaleCrescendo: ['Crescendo de ruiseñor', () => this._synthNightingalePhrase(now, tempo)],
+      blackbirdFlute: ['Estrofa flautada de mirlo', () => this._synthBlackbirdPhrase(now, tempo)],
+      canaryTour: ['Giro brillante de canario', () => this._synthCanaryTour(now, tempo)],
+      thrushPhrase: ['Motivo rítmico de zorzal', () => this._synthThrushPhrase(now, tempo)],
+      wrenCascade: ['Cascada veloz de ratona', () => this._synthWrenCascade(now, tempo)]
+    };
+
+    const entry = handlers[type];
+    if (entry) {
+      this._updatePhraseLabel(entry[0]);
+      return entry[1]();
+    }
+    this._updatePhraseLabel('Llamado staccato');
+    return this._synthChirpPhrase(now, tempo);
+  }
+
+  /**
+   * Builds the vocal tract filter chain for a syllable:
+   * Syrinx -> Trachea Formant -> Oropharynx Tracking Filter -> Beak Radiation Lowpass -> Master
+   */
+  _createVocalTract(startTime, duration, targetFreq) {
+    const { trachea, throat, beak, airsacs } = this.params;
+
+    // 1. Trachea resonance (peaking filter)
+    const tracheaFilter = this.ctx.createBiquadFilter();
+    tracheaFilter.type = 'peaking';
+    const tracheaFreq = Math.max(250, Math.min(6000, (1900 / trachea.lengthFactor)));
+    tracheaFilter.frequency.setValueAtTime(tracheaFreq, startTime);
+    tracheaFilter.Q.setValueAtTime(1.5 + trachea.resonance * 6, startTime);
+    tracheaFilter.gain.setValueAtTime(trachea.resonance * 8, startTime);
+
+    // 2. Oropharynx / Throat tracking filter (keeps whistle pure & resonant)
+    const throatFilter = this.ctx.createBiquadFilter();
+    throatFilter.type = 'bandpass';
+    const trackedFreq = targetFreq * (0.85 + 0.3 * throat.filterTracking);
+    throatFilter.frequency.setValueAtTime(Math.min(10000, trackedFreq), startTime);
+    throatFilter.Q.setValueAtTime(0.6 + (1 - throat.openness) * 3.5, startTime);
+
+    // 3. Beak radiation filter (aperture controls high-frequency brightness)
+    const beakFilter = this.ctx.createBiquadFilter();
+    beakFilter.type = 'lowpass';
+    const baseCutoff = 1600 + beak.aperture * 9500;
+    const modPeak = baseCutoff + beak.beakMod * 2500;
+    beakFilter.frequency.setValueAtTime(baseCutoff * 0.75, startTime);
+    beakFilter.frequency.linearRampToValueAtTime(Math.min(14000, modPeak), startTime + duration * 0.35);
+    beakFilter.frequency.linearRampToValueAtTime(baseCutoff * 0.85, startTime + duration);
+    beakFilter.Q.setValueAtTime(0.9, startTime);
+
+    // Output envelope gain
+    const envGain = this.ctx.createGain();
+    const peakAmp = Math.min(0.45, 0.22 * airsacs.pressure);
+    envGain.gain.setValueAtTime(0.0001, startTime);
+    envGain.gain.exponentialRampToValueAtTime(peakAmp, startTime + Math.min(0.025, duration * 0.2));
+    envGain.gain.setValueAtTime(peakAmp * 0.9, startTime + duration * 0.7);
+    envGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+    // Breath turbulence noise from Air Sacs
+    const noiseSrc = this.ctx.createBufferSource();
+    noiseSrc.buffer = this.noiseBuffer;
+    const noiseFilter = this.ctx.createBiquadFilter();
+    noiseFilter.type = 'bandpass';
+    noiseFilter.frequency.setValueAtTime(Math.min(8000, targetFreq * 1.15), startTime);
+    noiseFilter.Q.setValueAtTime(2.5, startTime);
+    const noiseGain = this.ctx.createGain();
+    const breathLevel = 0.012 * airsacs.pressure * (0.4 + this.params.syrinx.harmonicRichness);
+    noiseGain.gain.setValueAtTime(0.0001, startTime);
+    noiseGain.gain.linearRampToValueAtTime(breathLevel, startTime + 0.015);
+    noiseGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+    noiseSrc.connect(noiseFilter);
+    noiseFilter.connect(noiseGain);
+    noiseGain.connect(beakFilter);
+
+    tracheaFilter.connect(throatFilter);
+    throatFilter.connect(beakFilter);
+    beakFilter.connect(envGain);
+    envGain.connect(this.masterGain);
+
+    noiseSrc.start(startTime);
+    noiseSrc.stop(startTime + duration + 0.02);
+
+    return { input: tracheaFilter, throatFilter, envGain };
+  }
+
+  /**
+   * Core syrinx syllable generator with dual labia, FM richness, and head vibrato
+   */
+  _synthSyllable(startTime, duration, startFreq, endFreq, options = {}) {
+    const { syrinx, head } = this.params;
+    const tract = this._createVocalTract(startTime, duration, (startFreq + endFreq) * 0.5);
+
+    // Left Syrinx Labium (Primary)
+    const oscL = this.ctx.createOscillator();
+    oscL.type = syrinx.harmonicRichness > 0.45 ? 'triangle' : 'sine';
+    oscL.frequency.setValueAtTime(startFreq, startTime);
+    oscL.frequency.exponentialRampToValueAtTime(Math.max(200, endFreq), startTime + duration);
+
+    // FM modulator for membrane nonlinearity / harmonic richness
+    const fmOsc = this.ctx.createOscillator();
+    const fmGain = this.ctx.createGain();
+    fmOsc.type = 'sine';
+    fmOsc.frequency.setValueAtTime(startFreq * (options.fmRatio || 2.0), startTime);
+    fmGain.gain.setValueAtTime(startFreq * syrinx.harmonicRichness * (options.fmScale || 0.35), startTime);
+    fmOsc.connect(fmGain);
+    fmGain.connect(oscL.frequency);
+
+    // Head / Posture Vibrato LFO
+    if (head.vibratoDepth > 0.02) {
+      const vibOsc = this.ctx.createOscillator();
+      const vibGain = this.ctx.createGain();
+      vibOsc.frequency.setValueAtTime(head.vibratoRate, startTime);
+      vibGain.gain.setValueAtTime(startFreq * 0.045 * head.vibratoDepth, startTime);
+      vibOsc.connect(vibGain);
+      vibGain.connect(oscL.frequency);
+      vibOsc.start(startTime);
+      vibOsc.stop(startTime + duration + 0.02);
+    }
+
+    // Right Syrinx Labium (Dual voice)
+    if (syrinx.dualVoice > 0.05) {
+      const oscR = this.ctx.createOscillator();
+      const gainR = this.ctx.createGain();
+      oscR.type = 'sine';
+      const intervalRatio = options.dualRatio || 1.25; // major third / fifth-like avian interval
+      oscR.frequency.setValueAtTime(startFreq * intervalRatio, startTime);
+      oscR.frequency.exponentialRampToValueAtTime(Math.max(200, endFreq * intervalRatio), startTime + duration);
+      gainR.gain.setValueAtTime(syrinx.dualVoice * 0.55, startTime);
+      oscR.connect(gainR);
+      gainR.connect(tract.input);
+      oscR.start(startTime);
+      oscR.stop(startTime + duration + 0.02);
+    }
+
+    oscL.connect(tract.input);
+    oscL.start(startTime);
+    oscL.stop(startTime + duration + 0.02);
+
+    fmOsc.start(startTime);
+    fmOsc.stop(startTime + duration + 0.02);
+
+    this.telemetry.pitchHz = endFreq;
+  }
+
+  _synthWhistlePhrase(now, tempo) {
+    const base = this.getEffectiveBaseFreq();
+    const notes = 2 + Math.floor(Math.random() * 2);
+    let t = now;
+    for (let i = 0; i < notes; i++) {
+      const dur = (0.26 + Math.random() * 0.22) / tempo;
+      const f1 = base * (0.82 + Math.random() * 0.35);
+      const f2 = f1 * (Math.random() > 0.5 ? 1.18 : 0.86);
+      this._synthSyllable(t, dur, f1, f2, { fmScale: 0.15 });
+      t += dur + 0.08 / tempo;
+    }
+    return t - now;
+  }
+
+  _synthTrillPhrase(now, tempo, crescendo) {
+    const base = this.getEffectiveBaseFreq();
+    const count = 7 + Math.floor(Math.random() * 7);
+    const stepDur = 0.048 / tempo;
+    const gap = 0.018 / tempo;
+    let t = now;
+    const fStart = base * (0.9 + Math.random() * 0.25);
+    for (let i = 0; i < count; i++) {
+      const progress = i / count;
+      const f1 = fStart * (crescendo ? 0.92 + progress * 0.22 : 1.0);
+      const f2 = f1 * (i % 2 === 0 ? 1.22 : 0.84);
+      this._synthSyllable(t, stepDur, f1, f2, { fmScale: 0.28 });
+      t += stepDur + gap;
+    }
+    return t - now;
+  }
+
+  _synthWarblePhrase(now, tempo) {
+    const base = this.getEffectiveBaseFreq();
+    const syllables = 4 + Math.floor(Math.random() * 3);
+    let t = now;
+    const scale = [0.85, 1.0, 1.12, 1.25, 1.33, 1.5];
+    for (let i = 0; i < syllables; i++) {
+      const dur = (0.11 + Math.random() * 0.09) / tempo;
+      const r1 = scale[Math.floor(Math.random() * scale.length)];
+      const r2 = scale[Math.floor(Math.random() * scale.length)];
+      this._synthSyllable(t, dur, base * r1, base * r2, { fmScale: 0.25 });
+      t += dur + 0.035 / tempo;
+    }
+    return t - now;
+  }
+
+  _synthDualSyrinxPhrase(now, tempo) {
+    const base = this.getEffectiveBaseFreq();
+    const dur = 0.42 / tempo;
+    this._synthSyllable(now, dur, base * 0.95, base * 1.15, { dualRatio: 1.33, fmScale: 0.3 });
+    this._synthSyllable(now + dur + 0.06 / tempo, dur * 0.8, base * 1.2, base * 0.9, { dualRatio: 1.5, fmScale: 0.25 });
+    return dur * 1.8 + 0.06 / tempo;
+  }
+
+  _synthChirpPhrase(now, tempo) {
+    const base = this.getEffectiveBaseFreq();
+    const count = 3 + Math.floor(Math.random() * 3);
+    let t = now;
+    for (let i = 0; i < count; i++) {
+      const dur = 0.065 / tempo;
+      const f1 = base * (1.2 + Math.random() * 0.25);
+      const f2 = f1 * 0.68;
+      this._synthSyllable(t, dur, f1, f2, { fmScale: 0.45 });
+      t += dur + 0.09 / tempo;
+    }
+    return t - now;
+  }
+
+  /**
+   * Shared waterfowl (duck/goose) nasal call synthesizer:
+   * harmonic sawtooth source + rough glottal AM + nasal formant bandpass.
+   */
+  _synthNasalCall(startTime, duration, startFreq, peakFreq, endFreq, formantHz, roughHz) {
+    const { syrinx, throat, beak, airsacs, trachea } = this.params;
+    // Scale nasal formant above fundamental so extreme pitch settings remain audible
+    const effectiveFormant = Math.min(12000, Math.max(formantHz, peakFreq * 1.25));
+    const tract = this._createVocalTract(startTime, duration, effectiveFormant);
+
+    const osc = this.ctx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(startFreq, startTime);
+    osc.frequency.linearRampToValueAtTime(peakFreq, startTime + duration * 0.25);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(100, endFreq), startTime + duration);
+
+    // Glottal roughness / pulsing characteristic of waterfowl syrinx
+    const roughOsc = this.ctx.createOscillator();
+    const roughGain = this.ctx.createGain();
+    roughOsc.type = 'sine';
+    roughOsc.frequency.setValueAtTime(roughHz, startTime);
+    roughGain.gain.setValueAtTime(startFreq * 0.14 * (0.4 + syrinx.harmonicRichness), startTime);
+    roughOsc.connect(roughGain);
+    roughGain.connect(osc.frequency);
+
+    // Nasal formant shaping
+    const nasalFilter = this.ctx.createBiquadFilter();
+    nasalFilter.type = 'bandpass';
+    const trackedFormant = Math.min(
+      12000,
+      effectiveFormant * (0.75 + 0.5 * throat.openness) / Math.sqrt(trachea.lengthFactor)
+    );
+    nasalFilter.frequency.setValueAtTime(Math.min(13000, trackedFormant * 1.12), startTime);
+    nasalFilter.frequency.exponentialRampToValueAtTime(Math.max(350, trackedFormant * 0.78), startTime + duration);
+    nasalFilter.Q.setValueAtTime(2.2 + (1 - beak.aperture) * 2.5, startTime);
+
+    // Dual labium sub-harmonic / detuned voice
+    if (syrinx.dualVoice > 0.05) {
+      const osc2 = this.ctx.createOscillator();
+      const gain2 = this.ctx.createGain();
+      osc2.type = 'sawtooth';
+      osc2.frequency.setValueAtTime(startFreq * 1.015, startTime);
+      osc2.frequency.exponentialRampToValueAtTime(Math.max(100, endFreq * 0.985), startTime + duration);
+      gain2.gain.setValueAtTime(syrinx.dualVoice * 0.5, startTime);
+      osc2.connect(gain2);
+      gain2.connect(nasalFilter);
+      osc2.start(startTime);
+      osc2.stop(startTime + duration + 0.02);
+    }
+
+    const callGain = this.ctx.createGain();
+    callGain.gain.setValueAtTime(0.85 * airsacs.pressure, startTime);
+
+    osc.connect(nasalFilter);
+    nasalFilter.connect(callGain);
+    callGain.connect(tract.input);
+
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.02);
+    roughOsc.start(startTime);
+    roughOsc.stop(startTime + duration + 0.02);
+
+    this.telemetry.pitchHz = endFreq;
+  }
+
+  _synthQuackPhrase(now, tempo) {
+    const base = this.getEffectiveBaseFreq();
+    const count = 3 + Math.floor(Math.random() * 3);
+    let t = now;
+    for (let i = 0; i < count; i++) {
+      // Natural mallard cadence: brisk initial quacks, slightly longer descending ending
+      const isTail = i >= count - 2;
+      const dur = ((isTail ? 0.21 : 0.14) + Math.random() * 0.04) / tempo;
+      const fStart = base * (1.06 - i * 0.045);
+      this._synthNasalCall(t, dur, fStart, fStart * 1.07, fStart * 0.72, 1250, 58);
+      t += dur + (isTail ? 0.12 : 0.075) / tempo;
+    }
+    return t - now;
+  }
+
+  _synthHonkPhrase(now, tempo) {
+    const base = this.getEffectiveBaseFreq();
+    const calls = 1 + Math.floor(Math.random() * 2);
+    let t = now;
+    for (let i = 0; i < calls; i++) {
+      // Two-part "ka-honk" goose call
+      const prepDur = 0.11 / tempo;
+      this._synthNasalCall(t, prepDur, base * 0.88, base * 1.04, base * 0.96, 880, 46);
+      t += prepDur + 0.035 / tempo;
+
+      const mainDur = (0.34 + Math.random() * 0.12) / tempo;
+      this._synthNasalCall(t, mainDur, base * 0.98, base * 1.24, base * 0.84, 980, 40);
+      t += mainDur + 0.18 / tempo;
+    }
+    return t - now;
+  }
+
+  _synthNightingalePhrase(now, tempo) {
+    const base = this.getEffectiveBaseFreq();
+    let t = now;
+    // Repeated slow crescendo whistles followed by a rapid cascade
+    const reps = 4 + Math.floor(Math.random() * 3);
+    const noteHz = base * (0.85 + Math.random() * 0.2);
+    for (let i = 0; i < reps; i++) {
+      const dur = 0.19 / tempo;
+      this._synthSyllable(t, dur, noteHz, noteHz * (1.02 + i * 0.015), { fmScale: 0.1 + i * 0.04 });
+      t += dur + 0.09 / tempo;
+    }
+    for (let j = 0; j < 5; j++) {
+      const dur = 0.065 / tempo;
+      this._synthSyllable(t, dur, base * (1.35 - j * 0.08), base * (1.15 - j * 0.07), { fmScale: 0.3, dualRatio: 1.33 });
+      t += dur + 0.02 / tempo;
+    }
+    return t - now;
+  }
+
+  _synthBlackbirdPhrase(now, tempo) {
+    const base = this.getEffectiveBaseFreq();
+    let t = now;
+    // Mellow, flute-like unhurried phrase ending with a light ornamental flourish
+    const contour = [0.85, 1.0, 1.18, 0.94];
+    for (let i = 0; i < contour.length; i++) {
+      const dur = (0.24 + (i === 2 ? 0.12 : 0)) / tempo;
+      const f1 = base * contour[i];
+      const f2 = f1 * (i === contour.length - 1 ? 1.22 : 0.95);
+      this._synthSyllable(t, dur, f1, f2, { fmScale: 0.1 });
+      t += dur + 0.07 / tempo;
+    }
+    return t - now;
+  }
+
+  _synthCanaryTour(now, tempo) {
+    const base = this.getEffectiveBaseFreq();
+    let t = now;
+    // Rapid rolling tour rising and falling in pitch
+    const steps = 10;
+    for (let i = 0; i < steps; i++) {
+      const arc = Math.sin((i / (steps - 1)) * Math.PI);
+      const dur = 0.055 / tempo;
+      const f1 = base * (0.88 + arc * 0.42);
+      this._synthSyllable(t, dur, f1, f1 * 1.14, { fmScale: 0.28, dualRatio: 1.25 });
+      t += dur + 0.016 / tempo;
+    }
+    return t - now;
+  }
+
+  _synthThrushPhrase(now, tempo) {
+    const base = this.getEffectiveBaseFreq();
+    let t = now;
+    // Repeated rhythmic 3-note motif typical of Turdus species
+    const motif = [0.92, 1.16, 1.02];
+    const repeats = 2;
+    for (let r = 0; r < repeats; r++) {
+      for (const ratio of motif) {
+        const dur = 0.13 / tempo;
+        this._synthSyllable(t, dur, base * ratio, base * ratio * 0.92, { fmScale: 0.2 });
+        t += dur + 0.045 / tempo;
+      }
+      t += 0.14 / tempo;
+    }
+    return t - now;
+  }
+
+  _synthWrenCascade(now, tempo) {
+    const base = this.getEffectiveBaseFreq();
+    let t = now;
+    // High-energy rapid descending & trilled cascade
+    for (let i = 0; i < 9; i++) {
+      const dur = 0.048 / tempo;
+      const f1 = base * (1.28 - i * 0.045);
+      this._synthSyllable(t, dur, f1, f1 * 0.78, { fmScale: 0.4 });
+      t += dur + 0.018 / tempo;
+    }
+    return t - now;
+  }
+
+  /**
+   * Starts a sustained bird vocalization at an exact musical frequency (piano key),
+   * supporting real-time modulation via updateLiveParams().
+   */
+  startNote(noteId, baseNoteHz, label = '') {
+    this.ensureContext();
+    if (this.activeNotes.has(noteId)) {
+      this.stopNote(noteId);
+    }
+
+    const now = this.ctx.currentTime;
+    const freqHz = this.getTransposedNoteFreq(baseNoteHz);
+    const { syrinx, trachea, throat, beak, airsacs, head } = this.params;
+    const isWaterfowl = this.speciesKey === 'duck' || this.speciesKey === 'goose';
+    const targetFilterFreq = isWaterfowl ? Math.min(12000, Math.max(950, freqHz * 1.35)) : freqHz;
+
+    const tracheaFilter = this.ctx.createBiquadFilter();
+    tracheaFilter.type = 'peaking';
+    tracheaFilter.frequency.setValueAtTime(
+      Math.max(250, Math.min(6000, 1900 / trachea.lengthFactor)),
+      now
+    );
+    tracheaFilter.Q.setValueAtTime(1.5 + trachea.resonance * 6, now);
+    tracheaFilter.gain.setValueAtTime(trachea.resonance * 8, now);
+
+    const throatFilter = this.ctx.createBiquadFilter();
+    throatFilter.type = 'bandpass';
+    throatFilter.frequency.setValueAtTime(
+      Math.min(12000, targetFilterFreq * (0.85 + 0.3 * throat.filterTracking)),
+      now
+    );
+    throatFilter.Q.setValueAtTime(0.6 + (1 - throat.openness) * 3.2, now);
+
+    const beakFilter = this.ctx.createBiquadFilter();
+    beakFilter.type = 'lowpass';
+    const cutoff = Math.min(14000, Math.max(targetFilterFreq * 1.6, 1600 + beak.aperture * 9500));
+    beakFilter.frequency.setValueAtTime(cutoff, now);
+    beakFilter.Q.setValueAtTime(0.9, now);
+
+    const envGain = this.ctx.createGain();
+    const peakAmp = Math.min(0.42, 0.22 * airsacs.pressure);
+    envGain.gain.setValueAtTime(0.0001, now);
+    envGain.gain.exponentialRampToValueAtTime(peakAmp, now + 0.025);
+
+    tracheaFilter.connect(throatFilter);
+    throatFilter.connect(beakFilter);
+    beakFilter.connect(envGain);
+    envGain.connect(this.masterGain);
+
+    const nodesToStop = [];
+    const voiceRefs = {
+      baseNoteHz,
+      label,
+      isWaterfowl,
+      tracheaFilter,
+      throatFilter,
+      beakFilter,
+      envGain,
+      nodesToStop
+    };
+
+    if (isWaterfowl) {
+      const osc = this.ctx.createOscillator();
+      osc.type = 'sawtooth';
+      // Organic attack pitch glide
+      osc.frequency.setValueAtTime(freqHz * 0.92, now);
+      osc.frequency.exponentialRampToValueAtTime(freqHz, now + 0.032);
+
+      const roughOsc = this.ctx.createOscillator();
+      const roughGain = this.ctx.createGain();
+      roughOsc.frequency.setValueAtTime(this.speciesKey === 'goose' ? 42 : 58, now);
+      roughGain.gain.setValueAtTime(freqHz * 0.11 * (0.4 + syrinx.harmonicRichness), now);
+      roughOsc.connect(roughGain);
+      roughGain.connect(osc.frequency);
+
+      const nasalFilter = this.ctx.createBiquadFilter();
+      nasalFilter.type = 'bandpass';
+      const nasalHz = Math.min(12000, targetFilterFreq * (0.75 + 0.5 * throat.openness) / Math.sqrt(trachea.lengthFactor));
+      nasalFilter.frequency.setValueAtTime(nasalHz, now);
+      nasalFilter.Q.setValueAtTime(2.0 + (1 - beak.aperture) * 2.2, now);
+
+      osc.connect(nasalFilter);
+      nasalFilter.connect(tracheaFilter);
+      osc.start(now);
+      roughOsc.start(now);
+      nodesToStop.push(osc, roughOsc);
+
+      voiceRefs.oscL = osc;
+      voiceRefs.roughGain = roughGain;
+      voiceRefs.nasalFilter = nasalFilter;
+    } else {
+      const oscL = this.ctx.createOscillator();
+      oscL.type = syrinx.harmonicRichness > 0.45 ? 'triangle' : 'sine';
+      // Organic bird-like attack chirp glide
+      oscL.frequency.setValueAtTime(freqHz * 0.93, now);
+      oscL.frequency.exponentialRampToValueAtTime(freqHz, now + 0.024);
+
+      const fmOsc = this.ctx.createOscillator();
+      const fmGain = this.ctx.createGain();
+      fmOsc.frequency.setValueAtTime(freqHz * 2.0, now);
+      fmGain.gain.setValueAtTime(freqHz * syrinx.harmonicRichness * 0.25, now);
+      fmOsc.connect(fmGain);
+      fmGain.connect(oscL.frequency);
+
+      const vibOsc = this.ctx.createOscillator();
+      const vibGain = this.ctx.createGain();
+      vibOsc.frequency.setValueAtTime(head.vibratoRate, now);
+      vibGain.gain.setValueAtTime(freqHz * 0.038 * head.vibratoDepth, now);
+      vibOsc.connect(vibGain);
+      vibGain.connect(oscL.frequency);
+      vibOsc.start(now);
+      nodesToStop.push(vibOsc);
+
+      const oscR = this.ctx.createOscillator();
+      const gainR = this.ctx.createGain();
+      oscR.type = 'sine';
+      oscR.frequency.setValueAtTime(freqHz * 1.25, now);
+      gainR.gain.setValueAtTime(syrinx.dualVoice > 0.05 ? syrinx.dualVoice * 0.48 : 0, now);
+      oscR.connect(gainR);
+      gainR.connect(tracheaFilter);
+      oscR.start(now);
+      nodesToStop.push(oscR);
+
+      oscL.connect(tracheaFilter);
+      oscL.start(now);
+      fmOsc.start(now);
+      nodesToStop.push(oscL, fmOsc);
+
+      voiceRefs.oscL = oscL;
+      voiceRefs.oscR = oscR;
+      voiceRefs.gainR = gainR;
+      voiceRefs.fmOsc = fmOsc;
+      voiceRefs.fmGain = fmGain;
+      voiceRefs.vibOsc = vibOsc;
+      voiceRefs.vibGain = vibGain;
+    }
+
+    const noiseSrc = this.ctx.createBufferSource();
+    noiseSrc.buffer = this.noiseBuffer;
+    noiseSrc.loop = true;
+    const noiseFilter = this.ctx.createBiquadFilter();
+    noiseFilter.type = 'bandpass';
+    noiseFilter.frequency.setValueAtTime(Math.min(8000, targetFilterFreq * 1.1), now);
+    noiseFilter.Q.setValueAtTime(2.5, now);
+    const noiseGain = this.ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.01 * airsacs.pressure * (0.4 + syrinx.harmonicRichness), now);
+    noiseSrc.connect(noiseFilter);
+    noiseFilter.connect(noiseGain);
+    noiseGain.connect(beakFilter);
+    noiseSrc.start(now);
+    nodesToStop.push(noiseSrc);
+
+    voiceRefs.noiseFilter = noiseFilter;
+    voiceRefs.noiseGain = noiseGain;
+
+    this.activeNotes.set(noteId, voiceRefs);
+    this.telemetry.pitchHz = freqHz;
+    if (label) {
+      this._updatePhraseLabel(`Nota: ${label} (${Math.round(freqHz)} Hz)`);
+    }
+  }
+
+  /**
+   * Updates all sustained notes in real time when sliders change.
+   */
+  updateLiveParams() {
+    if (!this.ctx || this.activeNotes.size === 0) return;
+    const now = this.ctx.currentTime;
+    const { syrinx, trachea, throat, beak, airsacs, head } = this.params;
+
+    for (const v of this.activeNotes.values()) {
+      const freqHz = this.getTransposedNoteFreq(v.baseNoteHz);
+      const targetFilterFreq = v.isWaterfowl ? Math.min(12000, Math.max(950, freqHz * 1.35)) : freqHz;
+
+      v.tracheaFilter.frequency.setTargetAtTime(
+        Math.max(250, Math.min(6000, 1900 / trachea.lengthFactor)),
+        now,
+        0.03
+      );
+      v.tracheaFilter.Q.setTargetAtTime(1.5 + trachea.resonance * 6, now, 0.03);
+      v.tracheaFilter.gain.setTargetAtTime(trachea.resonance * 8, now, 0.03);
+
+      v.throatFilter.frequency.setTargetAtTime(
+        Math.min(12000, targetFilterFreq * (0.85 + 0.3 * throat.filterTracking)),
+        now,
+        0.03
+      );
+      v.throatFilter.Q.setTargetAtTime(0.6 + (1 - throat.openness) * 3.2, now, 0.03);
+
+      const cutoff = Math.min(14000, Math.max(targetFilterFreq * 1.6, 1600 + beak.aperture * 9500));
+      v.beakFilter.frequency.setTargetAtTime(cutoff, now, 0.03);
+
+      const peakAmp = Math.min(0.42, 0.22 * airsacs.pressure);
+      v.envGain.gain.setTargetAtTime(peakAmp, now, 0.03);
+      v.noiseGain.gain.setTargetAtTime(0.01 * airsacs.pressure * (0.4 + syrinx.harmonicRichness), now, 0.03);
+      v.noiseFilter.frequency.setTargetAtTime(Math.min(8000, targetFilterFreq * 1.1), now, 0.03);
+
+      if (v.isWaterfowl) {
+        v.oscL.frequency.setTargetAtTime(freqHz, now, 0.025);
+        v.roughGain.gain.setTargetAtTime(freqHz * 0.11 * (0.4 + syrinx.harmonicRichness), now, 0.03);
+        const nasalHz = Math.min(12000, targetFilterFreq * (0.75 + 0.5 * throat.openness) / Math.sqrt(trachea.lengthFactor));
+        v.nasalFilter.frequency.setTargetAtTime(nasalHz, now, 0.03);
+        v.nasalFilter.Q.setTargetAtTime(2.0 + (1 - beak.aperture) * 2.2, now, 0.03);
+      } else {
+        v.oscL.frequency.setTargetAtTime(freqHz, now, 0.025);
+        v.oscR.frequency.setTargetAtTime(freqHz * 1.25, now, 0.025);
+        v.gainR.gain.setTargetAtTime(syrinx.dualVoice > 0.05 ? syrinx.dualVoice * 0.48 : 0, now, 0.03);
+        v.fmOsc.frequency.setTargetAtTime(freqHz * 2.0, now, 0.025);
+        v.fmGain.gain.setTargetAtTime(freqHz * syrinx.harmonicRichness * 0.25, now, 0.03);
+        v.vibOsc.frequency.setTargetAtTime(head.vibratoRate, now, 0.03);
+        v.vibGain.gain.setTargetAtTime(freqHz * 0.038 * head.vibratoDepth, now, 0.03);
+      }
+
+      if (v.label) {
+        this._updatePhraseLabel(`Nota: ${v.label} (${Math.round(freqHz)} Hz)`);
+      }
+    }
+  }
+
+  stopNote(noteId) {
+    const voice = this.activeNotes.get(noteId);
+    if (!voice || !this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const { envGain, nodesToStop } = voice;
+    envGain.gain.cancelScheduledValues(now);
+    envGain.gain.setValueAtTime(Math.max(0.0001, envGain.gain.value), now);
+    envGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+
+    nodesToStop.forEach((node) => {
+      try {
+        node.stop(now + 0.09);
+      } catch (_) {
+        // Node may already be stopped
+      }
+    });
+
+    this.activeNotes.delete(noteId);
+    if (this.activeNotes.size === 0 && !this.isPlaying) {
+      this._updatePhraseLabel('En espera');
+    }
+  }
+
+  stopAllNotes() {
+    for (const id of [...this.activeNotes.keys()]) {
+      this.stopNote(id);
+    }
+  }
+
+  /**
+   * Soft ambient nature soundscape (forest wind or pond water) routed directly
+   * to destination so it does not clutter the bioacoustic spectrogram.
+   */
+  setAmbience(enabled, habitat = this.ambienceHabitat) {
+    this.ambienceEnabled = enabled;
+    this.ambienceHabitat = habitat;
+    if (!enabled && !this.ctx) return;
+
+    this.ensureContext();
+    const now = this.ctx.currentTime;
+
+    if (enabled && !this.ambienceSource) {
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+      src.loop = true;
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.Q.value = 1.2;
+
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, now);
+
+      const lfo = this.ctx.createOscillator();
+      const lfoGain = this.ctx.createGain();
+      lfo.frequency.value = 0.16;
+      lfoGain.gain.value = 180;
+      lfo.connect(lfoGain);
+      lfoGain.connect(filter.frequency);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      src.start(now);
+      lfo.start(now);
+
+      this.ambienceSource = src;
+      this.ambienceFilter = filter;
+      this.ambienceGain = gain;
+      this.ambienceLfo = lfo;
+    }
+
+    if (this.ambienceFilter && this.ambienceGain) {
+      const centerHz = habitat === 'pond' ? 360 : 1050;
+      this.ambienceFilter.frequency.setTargetAtTime(centerHz, now, 0.25);
+      this.ambienceGain.gain.setTargetAtTime(enabled ? 0.065 : 0.0001, now, 0.25);
+    }
+  }
+
+  /**
+   * Records real-time PCM audio from the analyser node and exports a WAV Blob.
+   */
+  startWavRecording() {
+    this.ensureContext();
+    if (this.isRecordingWav) return;
+
+    this.recordedChunks = [];
+    this.isRecordingWav = true;
+
+    const proc = this.ctx.createScriptProcessor(4096, 1, 1);
+    const silent = this.ctx.createGain();
+    silent.gain.value = 0;
+
+    proc.onaudioprocess = (e) => {
+      if (!this.isRecordingWav) return;
+      const input = e.inputBuffer.getChannelData(0);
+      this.recordedChunks.push(new Float32Array(input));
+    };
+
+    this.analyser.connect(proc);
+    proc.connect(silent);
+    silent.connect(this.ctx.destination);
+
+    this.recorderNode = proc;
+    this.recorderSilentGain = silent;
+  }
+
+  stopWavRecording() {
+    if (!this.isRecordingWav) return null;
+    this.isRecordingWav = false;
+
+    if (this.recorderNode) {
+      this.analyser.disconnect(this.recorderNode);
+      this.recorderNode.disconnect();
+      this.recorderNode = null;
+    }
+    if (this.recorderSilentGain) {
+      this.recorderSilentGain.disconnect();
+      this.recorderSilentGain = null;
+    }
+
+    return this._encodeWavBlob(this.recordedChunks, this.ctx.sampleRate);
+  }
+
+  _encodeWavBlob(chunks, sampleRate) {
+    const totalLength = chunks.reduce((sum, c) => sum + c.length, 0);
+    const buffer = new ArrayBuffer(44 + totalLength * 2);
+    const view = new DataView(buffer);
+
+    const writeStr = (offset, str) => {
+      for (let i = 0; i < str.length; i++) {
+        view.setUint8(offset + i, str.charCodeAt(i));
+      }
+    };
+
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + totalLength * 2, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true); // PCM
+    view.setUint16(22, 1, true); // Mono
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    view.setUint32(40, totalLength * 2, true);
+
+    let offset = 44;
+    for (const chunk of chunks) {
+      for (let i = 0; i < chunk.length; i++) {
+        const s = Math.max(-1, Math.min(1, chunk[i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+        offset += 2;
+      }
+    }
+
+    return new Blob([buffer], { type: 'audio/wav' });
+  }
+}

@@ -1,0 +1,235 @@
+/**
+ * Visual and anatomical morphology definitions for each bird species.
+ * Coordinates keep the vocal tract landmarks (beak, head, throat, trachea,
+ * syrinx, air sacs) aligned while transforming plumage, silhouette, tail,
+ * beak geometry, and species-specific markings.
+ */
+
+export const SPECIES_VISUALS = {
+  nightingale: {
+    label: 'Ruiseñor común · Luscinia megarhynchos',
+    habitat: 'forest',
+    tracheaPath: 'M 248 158 Q 262 184 274 208',
+    bodyGrad: ['#7c5d46', '#5c4332', '#3a2a1f'],
+    bellyGrad: ['#e3d4c1', '#b7a28c'],
+    wingGrad: ['#855c40', '#4a3121'],
+    tailColors: ['#5b3d2b', '#6d4a34'],
+    legsColor: '#9c836e',
+    beak: {
+      upperPath: 'M 217 104 L 152 114 L 214 118 Z',
+      lowerPath: 'M 214 118 L 158 120 L 217 127 Z',
+      upperFill: '#5c493b',
+      lowerFill: '#45352b',
+      stroke: '#2b2019'
+    },
+    bodyPath:
+      'M 215 130 C 200 100, 225 65, 265 65 C 300 65, 325 90, 330 120 C 365 155, 425 200, 445 265 C 430 305, 385 330, 325 330 C 260 330, 215 285, 210 225 C 208 185, 212 155, 215 130 Z',
+    bellyPath:
+      'M 216 160 C 205 205, 212 275, 268 312 C 308 332, 355 322, 378 300 C 330 290, 275 245, 255 180 Z',
+    wingPath:
+      'M 285 168 C 345 162, 415 202, 448 272 C 410 278, 345 260, 295 222 C 275 205, 272 180, 285 168 Z',
+    tail1Path: 'M 410 280 L 568 332 L 555 352 L 395 305 Z',
+    tail2Path: 'M 418 272 L 584 312 L 574 332 L 405 292 Z',
+    features: {
+      eyeRing: false,
+      eyeBrow: false,
+      headCap: false
+    }
+  },
+
+  blackbird: {
+    label: 'Mirlo común · Turdus merula',
+    habitat: 'forest',
+    tracheaPath: 'M 248 158 Q 266 184 275 208',
+    bodyGrad: ['#2b3036', '#181b1f', '#0d0f12'],
+    bellyGrad: ['#262a30', '#13161a'],
+    wingGrad: ['#23272c', '#101215'],
+    tailColors: ['#14171a', '#1d2126'],
+    legsColor: '#4b453f',
+    beak: {
+      upperPath: 'M 218 101 L 142 113 L 214 118 Z',
+      lowerPath: 'M 214 118 L 148 120 L 218 128 Z',
+      upperFill: '#f59e0b',
+      lowerFill: '#d97706',
+      stroke: '#92400e'
+    },
+    bodyPath:
+      'M 214 128 C 198 98, 224 62, 266 62 C 304 62, 330 88, 336 120 C 374 156, 434 202, 452 268 C 436 308, 390 334, 326 334 C 258 334, 214 288, 209 226 C 207 185, 211 154, 214 128 Z',
+    bellyPath:
+      'M 216 162 C 206 208, 214 278, 270 315 C 310 335, 358 325, 382 302 C 334 292, 278 246, 256 180 Z',
+    wingPath:
+      'M 288 166 C 350 158, 422 200, 456 274 C 416 280, 348 262, 296 222 C 276 204, 274 178, 288 166 Z',
+    tail1Path: 'M 412 280 L 586 338 L 572 358 L 396 305 Z',
+    tail2Path: 'M 420 272 L 598 316 L 588 336 L 406 292 Z',
+    features: {
+      eyeRing: true,
+      eyeBrow: false,
+      headCap: false
+    }
+  },
+
+  canary: {
+    label: 'Canario doméstico · Serinus canaria',
+    habitat: 'forest',
+    tracheaPath: 'M 249 158 L 273 206',
+    bodyGrad: ['#fde047', '#eab308', '#ca8a04'],
+    bellyGrad: ['#fef9c3', '#fde047'],
+    wingGrad: ['#facc15', '#a16207'],
+    tailColors: ['#ca8a04', '#eab308'],
+    legsColor: '#e2b59a',
+    beak: {
+      upperPath: 'M 218 103 L 172 115 L 214 119 Z',
+      lowerPath: 'M 214 119 L 176 121 L 218 128 Z',
+      upperFill: '#f4c7a1',
+      lowerFill: '#dfa980',
+      stroke: '#9a6b48'
+    },
+    bodyPath:
+      'M 215 130 C 202 100, 226 67, 263 67 C 296 67, 320 92, 324 122 C 356 154, 412 198, 430 260 C 416 298, 376 324, 322 324 C 262 324, 218 282, 212 224 C 210 186, 213 156, 215 130 Z',
+    bellyPath:
+      'M 218 160 C 208 202, 215 270, 268 306 C 306 325, 348 316, 370 296 C 325 286, 275 242, 255 180 Z',
+    wingPath:
+      'M 284 170 C 340 165, 404 202, 434 266 C 398 272, 338 256, 292 220 C 274 204, 272 182, 284 170 Z',
+    tail1Path: 'M 402 276 L 548 326 L 536 344 L 388 300 Z',
+    tail2Path: 'M 410 268 L 560 308 L 550 326 L 398 288 Z',
+    features: {
+      eyeRing: false,
+      eyeBrow: false,
+      headCap: false
+    }
+  },
+
+  thrush: {
+    label: 'Zorzal patagónico · Turdus falcklandii',
+    habitat: 'forest',
+    tracheaPath: 'M 248 158 Q 264 184 274 208',
+    bodyGrad: ['#766f66', '#57524b', '#3a3631'],
+    bellyGrad: ['#dfd0b8', '#b89f7d'],
+    wingGrad: ['#5b554e', '#34302b'],
+    tailColors: ['#3b3733', '#4b4640'],
+    legsColor: '#d4a74a',
+    beak: {
+      upperPath: 'M 218 102 L 146 113 L 214 118 Z',
+      lowerPath: 'M 214 118 L 152 120 L 218 128 Z',
+      upperFill: '#facc15',
+      lowerFill: '#eab308',
+      stroke: '#854d0e'
+    },
+    bodyPath:
+      'M 214 128 C 199 98, 224 63, 265 63 C 303 63, 329 89, 335 120 C 372 156, 432 202, 450 268 C 434 308, 388 333, 325 333 C 258 333, 214 287, 209 225 C 207 185, 211 154, 214 128 Z',
+    bellyPath:
+      'M 216 160 C 206 206, 213 276, 269 313 C 309 333, 357 323, 380 300 C 332 290, 276 245, 255 180 Z',
+    wingPath:
+      'M 286 167 C 348 160, 418 201, 452 273 C 412 279, 346 261, 295 222 C 275 204, 273 179, 286 167 Z',
+    tail1Path: 'M 412 280 L 576 336 L 562 356 L 396 305 Z',
+    tail2Path: 'M 420 272 L 590 315 L 580 335 L 406 292 Z',
+    features: {
+      eyeRing: false,
+      eyeBrow: false,
+      headCap: true,
+      headCapFill: '#1f2328',
+      neckCollar: false
+    }
+  },
+
+  wren: {
+    label: 'Chochín / Ratona · Troglodytes',
+    habitat: 'forest',
+    tracheaPath: 'M 250 159 L 272 204',
+    bodyGrad: ['#8d593c', '#694029', '#452818'],
+    bellyGrad: ['#e8cfb4', '#c49f7c'],
+    wingGrad: ['#78472d', '#492919'],
+    tailColors: ['#5c3621', '#73442a'],
+    legsColor: '#a88972',
+    beak: {
+      upperPath: 'M 217 105 L 150 113 L 214 117 Z',
+      lowerPath: 'M 214 117 L 156 119 L 217 125 Z',
+      upperFill: '#6b5344',
+      lowerFill: '#503d31',
+      stroke: '#2e221b'
+    },
+    bodyPath:
+      'M 216 130 C 202 102, 226 68, 264 68 C 296 68, 320 92, 325 124 C 358 158, 408 202, 424 256 C 412 294, 374 322, 322 322 C 260 322, 216 282, 211 224 C 209 186, 213 156, 216 130 Z',
+    bellyPath:
+      'M 217 162 C 208 204, 215 270, 268 306 C 306 324, 348 314, 368 294 C 324 284, 274 242, 255 180 Z',
+    wingPath:
+      'M 282 172 C 336 168, 396 202, 422 260 C 388 266, 332 252, 290 218 C 272 204, 270 184, 282 172 Z',
+    // Characteristic cocked-up short tail of a wren
+    tail1Path: 'M 408 258 L 512 180 L 526 196 L 420 278 Z',
+    tail2Path: 'M 402 250 L 495 162 L 510 176 L 414 268 Z',
+    features: {
+      eyeRing: false,
+      eyeBrow: true,
+      headCap: false,
+      neckCollar: false
+    }
+  },
+
+  duck: {
+    label: 'Ánade real (Pato) · Anas platyrhynchos',
+    habitat: 'pond',
+    tracheaPath: 'M 246 156 C 234 176, 286 186, 274 209',
+    bodyGrad: ['#949ca3', '#6f777e', '#495057'],
+    bellyGrad: ['#854531', '#5c2d1e'],
+    wingGrad: ['#6e655c', '#3d3732'],
+    tailColors: ['#3b4147', '#555c63'],
+    legsColor: '#f97316',
+    beak: {
+      // Wide, flat duck bill with rounded tip
+      upperPath: 'M 218 103 C 192 103, 152 106, 140 112 C 136 115, 138 119, 146 119 L 214 119 Z',
+      lowerPath: 'M 214 119 L 148 119 C 143 122, 148 126, 160 126 L 218 127 Z',
+      upperFill: '#d9bd38',
+      lowerFill: '#b89a22',
+      stroke: '#6b5a14'
+    },
+    bodyPath:
+      'M 216 128 C 202 98, 224 64, 264 64 C 298 64, 322 92, 326 128 C 362 158, 438 192, 466 254 C 454 304, 404 334, 326 334 C 254 334, 210 292, 206 232 C 204 190, 210 156, 216 128 Z',
+    bellyPath:
+      'M 214 156 C 202 204, 210 274, 268 312 C 306 334, 356 326, 384 302 C 334 292, 276 244, 254 176 Z',
+    wingPath:
+      'M 288 176 C 354 166, 428 198, 462 260 C 420 272, 348 258, 294 224 C 274 210, 274 188, 288 176 Z',
+    tail1Path: 'M 436 266 L 548 272 L 540 292 L 424 292 Z',
+    tail2Path: 'M 442 256 L 560 250 L 552 272 L 430 278 Z',
+    features: {
+      eyeRing: false,
+      eyeBrow: false,
+      headCap: true,
+      headCapFill: '#147a58',
+      neckCollar: true
+    }
+  },
+
+  goose: {
+    label: 'Ganso común · Anser anser',
+    habitat: 'pond',
+    tracheaPath: 'M 245 154 C 224 174, 294 188, 274 210',
+    bodyGrad: ['#8f8a82', '#6b665f', '#4a4640'],
+    bellyGrad: ['#dcd6cc', '#b3aba0'],
+    wingGrad: ['#787268', '#4a453e'],
+    tailColors: ['#57524b', '#6e685f'],
+    legsColor: '#f97316',
+    beak: {
+      // Heavy, deeper orange goose bill
+      upperPath: 'M 218 98 L 138 110 C 134 114, 136 119, 144 119 L 214 119 Z',
+      lowerPath: 'M 214 119 L 146 119 C 142 123, 148 128, 162 128 L 218 128 Z',
+      upperFill: '#f97316',
+      lowerFill: '#ea580c',
+      stroke: '#9a3412'
+    },
+    // Longer neck & larger, deeper torso
+    bodyPath:
+      'M 215 130 C 198 96, 222 58, 264 58 C 302 58, 326 88, 328 128 C 362 162, 446 196, 474 260 C 460 310, 408 338, 326 338 C 250 338, 206 294, 202 232 C 200 188, 208 156, 215 130 Z',
+    bellyPath:
+      'M 212 158 C 200 206, 208 278, 268 316 C 308 338, 362 330, 392 306 C 340 294, 278 246, 254 176 Z',
+    wingPath:
+      'M 288 176 C 358 166, 434 200, 470 264 C 426 276, 352 262, 294 226 C 274 212, 274 188, 288 176 Z',
+    tail1Path: 'M 444 270 L 560 284 L 552 306 L 430 296 Z',
+    tail2Path: 'M 450 260 L 572 264 L 564 286 L 436 282 Z',
+    features: {
+      eyeRing: false,
+      eyeBrow: false,
+      headCap: false,
+      neckCollar: false
+    }
+  }
+};
