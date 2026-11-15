@@ -35,6 +35,7 @@
             <option value="duck">Ánade real / Pato (Anas platyrhynchos)</option>
             <option value="goose">Ganso común (Anser anser)</option>
             <option value="cristofue">Cristofué / Bienteveo (Pitangus sulphuratus)</option>
+            <option value="paraulata">Paraulata llanera (Mimus gilvus)</option>
           </select>
         </div>
 
@@ -118,6 +119,11 @@
               <g id="birdTailGroup">
                 <path id="birdTail1" d="M 410 280 L 565 335 L 552 355 L 395 305 Z" fill="#2c353d" stroke="#1b2228" stroke-width="1.5" />
                 <path id="birdTail2" d="M 418 272 L 580 315 L 570 335 L 405 292 Z" fill="#37434d" stroke="#1b2228" stroke-width="1.5" />
+                <!-- Species-specific white tail tips (e.g. Paraulata llanera) -->
+                <g id="tailTips" class="species-feature" opacity="0">
+                  <path id="tailTip1" d="M 584 340 L 598 344 L 584 366 L 572 362 Z" fill="#f8fafc" />
+                  <path id="tailTip2" d="M 598 318 L 612 322 L 602 344 L 589 340 Z" fill="#f8fafc" />
+                </g>
               </g>
 
               <!-- Main Bird Silhouette -->
@@ -144,6 +150,12 @@
               <path id="birdWing" d="M 285 168 C 345 162, 415 202, 448 272 C 410 278, 345 260, 295 222 C 275 205, 272 180, 285 168 Z"
                     fill="url(#wingGrad)" stroke="#241913" stroke-width="1.5" />
 
+              <!-- Species-specific white wing bars (e.g. Paraulata llanera) -->
+              <g id="wingBars" class="species-feature" opacity="0" stroke="#f1f5f9" stroke-width="3.5" stroke-linecap="round" fill="none">
+                <path d="M 300 196 Q 340 196 372 214" />
+                <path d="M 312 214 Q 352 216 386 236" />
+              </g>
+
               <!-- Species-specific dark eye mask (e.g. Cristofué) -->
               <path id="eyeMask" class="species-feature" d="M 213 98 L 314 96 L 308 118 L 213 118 Z"
                     fill="#171a1f" opacity="0" />
@@ -154,7 +166,8 @@
 
               <!-- Eye & Optional Eye Ring (e.g. Blackbird) -->
               <circle id="eyeRing" class="species-feature" cx="242" cy="102" r="12" fill="none" stroke="#f59e0b" stroke-width="2.5" opacity="0" />
-              <circle cx="242" cy="102" r="9.5" fill="#11161b" />
+              <circle id="eyeIris" cx="242" cy="102" r="9.5" fill="#11161b" />
+              <circle id="eyePupil" cx="242" cy="102" r="4.6" fill="#0b0d10" />
               <circle cx="239.5" cy="99.5" r="3" fill="#ffffff" opacity="0.9" />
             </g>
 

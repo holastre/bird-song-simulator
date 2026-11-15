@@ -120,14 +120,24 @@ const speciesSvgEls = {
   eyeBrow: document.getElementById('eyeBrow'),
   eyeMask: document.getElementById('eyeMask'),
   throatBib: document.getElementById('throatBib'),
+  eyeIris: document.getElementById('eyeIris'),
+  wingBars: document.getElementById('wingBars'),
+  tailTips: document.getElementById('tailTips'),
+  tailTip1: document.getElementById('tailTip1'),
+  tailTip2: document.getElementById('tailTip2'),
   headCap: document.getElementById('headCap'),
   neckCollar: document.getElementById('neckCollar'),
   badgeText: document.getElementById('speciesBadgeText')
 };
 
+let DEFAULT_EYE_MASK_PATH = null;
+
 function applySpeciesVisuals(speciesKey) {
   const v = SPECIES_VISUALS[speciesKey];
   if (!v) return;
+  if (!DEFAULT_EYE_MASK_PATH) {
+    DEFAULT_EYE_MASK_PATH = speciesSvgEls.eyeMask.getAttribute('d');
+  }
 
   v.bodyGrad.forEach((c, i) => speciesSvgEls.bodyStops[i].setAttribute('stop-color', c));
   v.bellyGrad.forEach((c, i) => speciesSvgEls.bellyStops[i].setAttribute('stop-color', c));
@@ -155,6 +165,10 @@ function applySpeciesVisuals(speciesKey) {
   speciesSvgEls.eyeBrow.setAttribute('stroke', v.features.eyeBrowStroke || '#e9d8c4');
   speciesSvgEls.eyeBrow.setAttribute('stroke-width', v.features.eyeBrowWidth || '3.2');
   speciesSvgEls.eyeMask.setAttribute('opacity', v.features.eyeMask ? '0.96' : '0');
+  speciesSvgEls.eyeMask.setAttribute('d', v.features.eyeMaskPath || DEFAULT_EYE_MASK_PATH);
+  speciesSvgEls.eyeIris.setAttribute('fill', v.features.irisColor || '#11161b');
+  speciesSvgEls.wingBars.setAttribute('opacity', v.features.wingBars ? '0.95' : '0');
+  speciesSvgEls.tailTips.setAttribute('opacity', v.features.tailTips ? '0.95' : '0');
   speciesSvgEls.throatBib.setAttribute('opacity', v.features.throatBib ? '0.96' : '0');
   speciesSvgEls.headCap.setAttribute('opacity', v.features.headCap ? '0.94' : '0');
   if (v.features.headCapFill) {
@@ -527,6 +541,7 @@ const SPECIES_DEFAULT_OCTAVE = {
   blackbird: 6,
   thrush: 6,
   cristofue: 6,
+  paraulata: 6,
   nightingale: 6,
   canary: 7,
   wren: 7

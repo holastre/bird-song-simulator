@@ -269,5 +269,47 @@ export const SPECIES_VISUALS = {
       throatBib: true,
       neckCollar: false
     }
+  },
+
+  paraulata: {
+    label: 'Paraulata llanera · Mimus gilvus',
+    habitat: 'forest',
+    tracheaPath: 'M 248 158 Q 263 184 274 208',
+    bodyGrad: ['#a3aab1', '#7d848b', '#5a6168'],
+    bellyGrad: ['#f1f3f5', '#cfd4d9'],
+    wingGrad: ['#5f666e', '#33383e'],
+    tailColors: ['#2f3439', '#3d4349'],
+    legsColor: '#2b2f34',
+    beak: {
+      // Slender, slightly decurved mimid bill
+      upperPath: 'M 218 103 Q 180 104 146 116 L 214 118 Z',
+      lowerPath: 'M 214 118 L 152 118 Q 184 124 218 126 Z',
+      upperFill: '#1f2328',
+      lowerFill: '#15181c',
+      stroke: '#0b0d10'
+    },
+    bodyPath:
+      'M 215 128 C 201 99, 225 64, 265 64 C 301 64, 326 89, 331 120 C 366 156, 426 200, 444 264 C 429 304, 384 330, 324 330 C 259 330, 215 285, 210 224 C 208 185, 212 154, 215 128 Z',
+    bellyPath:
+      'M 216 158 C 205 204, 212 274, 268 311 C 307 331, 354 321, 377 299 C 330 289, 275 244, 255 178 Z',
+    wingPath:
+      'M 286 168 C 346 162, 414 202, 446 270 C 409 277, 345 259, 295 222 C 275 205, 273 180, 286 168 Z',
+    // Long mockingbird tail
+    tail1Path: 'M 408 278 L 598 344 L 584 366 L 392 304 Z',
+    tail2Path: 'M 416 270 L 612 322 L 602 344 L 402 290 Z',
+    features: {
+      eyeRing: false,
+      eyeBrow: true,
+      eyeBrowStroke: '#f8fafc',
+      eyeBrowWidth: '3.6',
+      headCap: false,
+      eyeMask: true,
+      eyeMaskPath: 'M 212 100 L 300 100 L 298 107 L 212 107 Z',
+      irisColor: '#facc15',
+      wingBars: true,
+      tailTips: true,
+      throatBib: false,
+      neckCollar: false
+    }
   }
 };

@@ -101,6 +101,18 @@ export const SPECIES_PRESETS = {
     beak: { aperture: 0.85, beakMod: 0.82 },
     head: { vibratoDepth: 0.32, vibratoRate: 16 },
     motifWeights: ['cristofueCall', 'cristofueCall', 'cristofueAlert', 'chirp']
+  },
+  paraulata: {
+    name: 'Paraulata llanera',
+    baseFreq: 2400,
+    pitchSemitones: 0,
+    syrinx: { dualVoice: 0.5, harmonicRichness: 0.34 },
+    airsacs: { pressure: 1.1, tempo: 1.15 },
+    trachea: { resonance: 0.55, lengthFactor: 0.95 },
+    throat: { filterTracking: 0.84, openness: 0.7 },
+    beak: { aperture: 0.82, beakMod: 0.78 },
+    head: { vibratoDepth: 0.3, vibratoRate: 14 },
+    motifWeights: ['mimidRepertoire', 'mimidRepertoire', 'mimidMimicry']
   }
 };
 
@@ -296,8 +308,13 @@ export class BirdAudioEngine {
       thrushPhrase: ['Motivo rítmico de zorzal', () => this._synthThrushPhrase(now, tempo)],
       wrenCascade: ['Cascada veloz de ratona', () => this._synthWrenCascade(now, tempo)],
       cristofueCall: ['Llamado «¡Cris-to-fué!»', () => this._synthCristofueCall(now, tempo)],
-      cristofueAlert: ['Llamado de alerta «¡Fué!»', () => this._synthCristofueAlert(now, tempo)]
+      cristofueAlert: ['Llamado de alerta «¡Fué!»', () => this._synthCristofueAlert(now, tempo)],
+      mimidRepertoire: ['Repertorio variado (frases repetidas)', () => this._synthMimidRepertoire(now, tempo)]
     };
+
+    if (type === 'mimidMimicry') {
+      return this._synthMimidMimicry(now, tempo);
+    }
 
     const entry = handlers[type];
     if (entry) {
@@ -708,6 +725,95 @@ export class BirdAudioEngine {
     const d2 = 0.21 / tempo;
     this._synthSyllable(t, d2, base * 1.04, base * 1.38, { fmScale: 0.52, dualRatio: 1.33 });
     t += d2;
+    return t - now;
+  }
+
+  /**
+   * Mockingbird (Mimidae) syllable repertoire. Each entry renders one syllable
+   * starting at time t and returns its duration.
+   */
+  _mimidSyllable(kind, t, tempo, base) {
+    switch (kind) {
+      case 'upWhistle': {
+        const d = 0.12 / tempo;
+        this._synthSyllable(t, d, base * 0.85, base * 1.3, { fmScale: 0.12 });
+        return d;
+      }
+      case 'downWhistle': {
+        const d = 0.13 / tempo;
+        this._synthSyllable(t, d, base * 1.35, base * 0.88, { fmScale: 0.14 });
+        return d;
+      }
+      case 'trill': {
+        let dt = 0;
+        for (let i = 0; i < 4; i++) {
+          const d = 0.035 / tempo;
+          this._synthSyllable(t + dt, d, base * 1.15, base * 0.95, { fmScale: 0.3 });
+          dt += d + 0.012 / tempo;
+        }
+        return dt;
+      }
+      case 'harsh': {
+        const d = 0.1 / tempo;
+        this._synthSyllable(t, d, base * 0.78, base * 0.72, { fmScale: 0.75, fmRatio: 1.5 });
+        return d;
+      }
+      case 'doubleChip': {
+        const d = 0.04 / tempo;
+        this._synthSyllable(t, d, base * 1.45, base * 1.1, { fmScale: 0.35 });
+        this._synthSyllable(t + d + 0.03 / tempo, d, base * 1.45, base * 1.1, { fmScale: 0.35 });
+        return d * 2 + 0.03 / tempo;
+      }
+      default: {
+        // 'slur': rising-then-falling two-part note
+        const d = 0.08 / tempo;
+        this._synthSyllable(t, d, base * 0.95, base * 1.2, { fmScale: 0.18, dualRatio: 1.5 });
+        this._synthSyllable(t + d, d, base * 1.2, base * 1.0, { fmScale: 0.18, dualRatio: 1.5 });
+        return d * 2;
+      }
+    }
+  }
+
+  _synthMimidRepertoire(now, tempo) {
+    const base = this.getEffectiveBaseFreq();
+    const pool = ['upWhistle', 'downWhistle', 'trill', 'harsh', 'doubleChip', 'slur'];
+    // Shuffle and take 3-4 distinct syllable types
+    const shuffled = pool.sort(() => Math.random() - 0.5);
+    const count = 3 + Math.floor(Math.random() * 2);
+    let t = now;
+    for (let p = 0; p < count; p++) {
+      const kind = shuffled[p];
+      const reps = 2 + Math.floor(Math.random() * 2); // repeated 2-3 times
+      const pitchShift = 0.9 + Math.random() * 0.25;
+      for (let r = 0; r < reps; r++) {
+        t += this._mimidSyllable(kind, t, tempo, base * pitchShift);
+        t += 0.06 / tempo;
+      }
+      t += 0.14 / tempo; // pause between phrase types
+    }
+    return t - now;
+  }
+
+  _synthMimidMimicry(now, tempo) {
+    const imitations = [
+      ['Cristofué', (t) => this._synthCristofueCall(t, tempo)],
+      ['canario', (t) => this._synthCanaryTour(t, tempo)],
+      ['zorzal', (t) => this._synthThrushPhrase(t, tempo)],
+      ['ruiseñor', (t) => this._synthNightingalePhrase(t, tempo)]
+    ];
+    const [name, render] = imitations[Math.floor(Math.random() * imitations.length)];
+    this._updatePhraseLabel(`Imitación: ${name}`);
+
+    let t = now;
+    t += render(t);
+    t += 0.2 / tempo;
+
+    // Close with a short own repeated phrase
+    const base = this.getEffectiveBaseFreq();
+    for (let r = 0; r < 2; r++) {
+      t += this._mimidSyllable('slur', t, tempo, base);
+      t += 0.06 / tempo;
+    }
     return t - now;
   }
 
