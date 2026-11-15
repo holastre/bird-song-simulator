@@ -231,5 +231,43 @@ export const SPECIES_VISUALS = {
       headCap: false,
       neckCollar: false
     }
+  },
+
+  cristofue: {
+    label: 'Cristofué · Pitangus sulphuratus',
+    habitat: 'forest',
+    tracheaPath: 'M 248 158 Q 262 184 274 208',
+    bodyGrad: ['#7c6142', '#5b462e', '#3c2e1e'],
+    bellyGrad: ['#fde047', '#eab308'],
+    wingGrad: ['#8a5636', '#4a3220'],
+    tailColors: ['#4a3623', '#614830'],
+    legsColor: '#48423c',
+    beak: {
+      // Straight, sturdy flycatcher bill
+      upperPath: 'M 218 100 L 144 114 L 214 118 Z',
+      lowerPath: 'M 214 118 L 150 120 L 218 128 Z',
+      upperFill: '#272b33',
+      lowerFill: '#171a1f',
+      stroke: '#0d0f12'
+    },
+    bodyPath:
+      'M 214 128 C 199 98, 224 62, 265 62 C 302 62, 328 88, 334 120 C 370 156, 430 202, 448 266 C 432 306, 386 332, 324 332 C 258 332, 214 286, 209 224 C 207 185, 211 154, 214 128 Z',
+    bellyPath:
+      'M 216 156 C 204 204, 212 276, 268 314 C 308 334, 356 324, 380 302 C 332 292, 276 246, 255 178 Z',
+    wingPath:
+      'M 286 167 C 348 160, 418 201, 450 272 C 412 278, 346 260, 295 222 C 275 204, 273 179, 286 167 Z',
+    tail1Path: 'M 412 280 L 572 334 L 558 354 L 396 305 Z',
+    tail2Path: 'M 420 272 L 586 314 L 576 334 L 406 292 Z',
+    features: {
+      eyeRing: false,
+      eyeBrow: true,
+      eyeBrowStroke: '#f8fafc',
+      eyeBrowWidth: '5.5',
+      headCap: true,
+      headCapFill: '#171a1f',
+      eyeMask: true,
+      throatBib: true,
+      neckCollar: false
+    }
   }
 };

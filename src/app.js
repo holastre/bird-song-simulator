@@ -118,6 +118,8 @@ const speciesSvgEls = {
   tracheaTube: document.getElementById('tracheaTube'),
   eyeRing: document.getElementById('eyeRing'),
   eyeBrow: document.getElementById('eyeBrow'),
+  eyeMask: document.getElementById('eyeMask'),
+  throatBib: document.getElementById('throatBib'),
   headCap: document.getElementById('headCap'),
   neckCollar: document.getElementById('neckCollar'),
   badgeText: document.getElementById('speciesBadgeText')
@@ -149,8 +151,12 @@ function applySpeciesVisuals(speciesKey) {
   speciesSvgEls.beakLowerPath.setAttribute('stroke', v.beak.stroke);
 
   speciesSvgEls.eyeRing.setAttribute('opacity', v.features.eyeRing ? '1' : '0');
-  speciesSvgEls.eyeBrow.setAttribute('opacity', v.features.eyeBrow ? '0.92' : '0');
-  speciesSvgEls.headCap.setAttribute('opacity', v.features.headCap ? '0.92' : '0');
+  speciesSvgEls.eyeBrow.setAttribute('opacity', v.features.eyeBrow ? '0.96' : '0');
+  speciesSvgEls.eyeBrow.setAttribute('stroke', v.features.eyeBrowStroke || '#e9d8c4');
+  speciesSvgEls.eyeBrow.setAttribute('stroke-width', v.features.eyeBrowWidth || '3.2');
+  speciesSvgEls.eyeMask.setAttribute('opacity', v.features.eyeMask ? '0.96' : '0');
+  speciesSvgEls.throatBib.setAttribute('opacity', v.features.throatBib ? '0.96' : '0');
+  speciesSvgEls.headCap.setAttribute('opacity', v.features.headCap ? '0.94' : '0');
   if (v.features.headCapFill) {
     speciesSvgEls.headCap.setAttribute('fill', v.features.headCapFill);
   }
@@ -520,6 +526,7 @@ const SPECIES_DEFAULT_OCTAVE = {
   duck: 4,
   blackbird: 6,
   thrush: 6,
+  cristofue: 6,
   nightingale: 6,
   canary: 7,
   wren: 7

@@ -4,7 +4,7 @@ Simulador web interactivo de canto de aves basado en **Web Audio API**, **SVG an
 
 ## Características
 
-- **7 especies con síntesis y anatomía propia:** Ruiseñor común, Mirlo común, Canario doméstico, Zorzal patagónico, Chochín / Ratona, Ánade real (Pato) y Ganso común.
+- **8 especies con síntesis y anatomía propia:** Ruiseñor común, Mirlo común, Canario doméstico, Zorzal patagónico, Chochín / Ratona, Ánade real (Pato), Ganso común y Cristofué (*Pitangus sulphuratus*).
 - **Selección anatómica múltiple:** Haz clic sobre *Pico*, *Cabeza (Vibrato)*, *Garganta*, *Tráquea*, *Siringe (Dual)* y *Sacos Aéreos* para ajustar sus parámetros en tiempo real.
 - **Teclado Vocal (Canto por Nota):** Piano interactivo de 17 teclas con soporte para ratón, glissando táctil en móviles, teclado físico (`A–L / Ñ`, sostenidos `W E T Y U O P`, octava `Z / X`) y grabador de melodías.
 - **Espectrograma Logarítmico / Lineal y exportación `.wav`:** Visualiza armónicos y formantes en vivo y descarga grabaciones de tus cantos en formato `.wav`.

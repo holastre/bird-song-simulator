@@ -89,6 +89,18 @@ export const SPECIES_PRESETS = {
     beak: { aperture: 0.8, beakMod: 0.65 },
     head: { vibratoDepth: 0.1, vibratoRate: 10 },
     motifWeights: ['honk', 'honk', 'quack']
+  },
+  cristofue: {
+    name: 'Cristofué',
+    baseFreq: 2150,
+    pitchSemitones: 0,
+    syrinx: { dualVoice: 0.38, harmonicRichness: 0.48 },
+    airsacs: { pressure: 1.18, tempo: 1.05 },
+    trachea: { resonance: 0.62, lengthFactor: 0.96 },
+    throat: { filterTracking: 0.78, openness: 0.65 },
+    beak: { aperture: 0.85, beakMod: 0.82 },
+    head: { vibratoDepth: 0.32, vibratoRate: 16 },
+    motifWeights: ['cristofueCall', 'cristofueCall', 'cristofueAlert', 'chirp']
   }
 };
 
@@ -282,7 +294,9 @@ export class BirdAudioEngine {
       blackbirdFlute: ['Estrofa flautada de mirlo', () => this._synthBlackbirdPhrase(now, tempo)],
       canaryTour: ['Giro brillante de canario', () => this._synthCanaryTour(now, tempo)],
       thrushPhrase: ['Motivo rítmico de zorzal', () => this._synthThrushPhrase(now, tempo)],
-      wrenCascade: ['Cascada veloz de ratona', () => this._synthWrenCascade(now, tempo)]
+      wrenCascade: ['Cascada veloz de ratona', () => this._synthWrenCascade(now, tempo)],
+      cristofueCall: ['Llamado «¡Cris-to-fué!»', () => this._synthCristofueCall(now, tempo)],
+      cristofueAlert: ['Llamado de alerta «¡Fué!»', () => this._synthCristofueAlert(now, tempo)]
     };
 
     const entry = handlers[type];
@@ -662,6 +676,38 @@ export class BirdAudioEngine {
       this._synthSyllable(t, dur, f1, f1 * 0.78, { fmScale: 0.4 });
       t += dur + 0.018 / tempo;
     }
+    return t - now;
+  }
+
+  _synthCristofueCall(now, tempo) {
+    const base = this.getEffectiveBaseFreq();
+    let t = now;
+    // Iconic 3-syllable call: "Cris - to - fué!"
+    const crisDur = 0.095 / tempo;
+    this._synthSyllable(t, crisDur, base * 1.05, base * 1.16, { fmScale: 0.45, dualRatio: 1.25 });
+    t += crisDur + 0.04 / tempo;
+
+    const toDur = 0.075 / tempo;
+    this._synthSyllable(t, toDur, base * 0.86, base * 0.82, { fmScale: 0.35, dualRatio: 1.2 });
+    t += toDur + 0.04 / tempo;
+
+    const fueDur = 0.26 / tempo;
+    this._synthSyllable(t, fueDur, base * 0.98, base * 1.36, { fmScale: 0.55, dualRatio: 1.33 });
+    t += fueDur;
+    return t - now;
+  }
+
+  _synthCristofueAlert(now, tempo) {
+    const base = this.getEffectiveBaseFreq();
+    let t = now;
+    // Two-syllable alert call: "Kri - fué!"
+    const d1 = 0.065 / tempo;
+    this._synthSyllable(t, d1, base * 0.9, base * 1.08, { fmScale: 0.5 });
+    t += d1 + 0.035 / tempo;
+
+    const d2 = 0.21 / tempo;
+    this._synthSyllable(t, d2, base * 1.04, base * 1.38, { fmScale: 0.52, dualRatio: 1.33 });
+    t += d2;
     return t - now;
   }
 

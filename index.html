@@ -34,6 +34,7 @@
             <option value="wren">Chochín / Ratona (Troglodytes)</option>
             <option value="duck">Ánade real / Pato (Anas platyrhynchos)</option>
             <option value="goose">Ganso común (Anser anser)</option>
+            <option value="cristofue">Cristofué / Bienteveo (Pitangus sulphuratus)</option>
           </select>
         </div>
 
@@ -135,12 +136,20 @@
               <path id="birdBelly" d="M 216 160 C 205 205, 212 275, 268 312 C 308 332, 355 322, 378 300 C 330 290, 275 245, 255 180 Z"
                     fill="url(#bellyGrad)" opacity="0.82" />
 
+              <!-- Species-specific white throat bib (e.g. Cristofué) -->
+              <path id="throatBib" class="species-feature" d="M 213 119 C 210 144, 224 162, 255 166 C 266 154, 264 132, 254 120 Z"
+                    fill="#f8fafc" opacity="0" />
+
               <!-- Wing -->
               <path id="birdWing" d="M 285 168 C 345 162, 415 202, 448 272 C 410 278, 345 260, 295 222 C 275 205, 272 180, 285 168 Z"
                     fill="url(#wingGrad)" stroke="#241913" stroke-width="1.5" />
 
-              <!-- Species-specific eyebrow stripe (e.g. Wren) -->
-              <path id="eyeBrow" class="species-feature" d="M 224 91 Q 246 78 274 87"
+              <!-- Species-specific dark eye mask (e.g. Cristofué) -->
+              <path id="eyeMask" class="species-feature" d="M 213 98 L 314 96 L 308 118 L 213 118 Z"
+                    fill="#171a1f" opacity="0" />
+
+              <!-- Species-specific eyebrow stripe (e.g. Wren / Cristofué) -->
+              <path id="eyeBrow" class="species-feature" d="M 220 91 Q 248 76 284 87"
                     stroke="#e9d8c4" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0" />
 
               <!-- Eye & Optional Eye Ring (e.g. Blackbird) -->
