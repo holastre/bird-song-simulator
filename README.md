@@ -4,11 +4,13 @@ Simulador web interactivo de canto de aves basado en **Web Audio API**, **SVG an
 
 ## Características
 
-- **11 especies agrupadas por región con síntesis y anatomía propia:**
-  - *Venezuela y Sudamérica:* Turpial venezolano (*Icterus icterus*), Cardenalito (*Spinus cucullatus*), Cristofué (*Pitangus sulphuratus*), Paraulata llanera (*Mimus gilvus*) y Zorzal patagónico (*Turdus falcklandii*).
+- **14 especies agrupadas por región con síntesis y anatomía propia:**
+  - *Venezuela y Sudamérica:* Turpial venezolano (*Icterus icterus*), Cardenalito (*Spinus cucullatus*), Cristofué (*Pitangus sulphuratus*), Paraulata llanera (*Mimus gilvus*), Guacamaya azul-amarilla (*Ara ararauna*) y Zorzal patagónico (*Turdus falcklandii*).
   - *Cantoras clásicas:* Ruiseñor común, Mirlo común, Canario doméstico y Chochín / Ratona.
   - *Acuáticas:* Ánade real (Pato) y Ganso común.
+  - *Extremos del espectro:* Búho cornudo (`~330 Hz`) y Colibrí esmeralda (`>6 kHz`).
 - **Modo educativo y divulgación:** Ficha ornitológica y bioacústica por especie, guía visual para interpretar el espectrograma y **Laboratorio Guiado** con 4 experimentos A/B de 1 clic sobre siringe, pico, tráquea y sacos aéreos/vibrato.
+- **Nicho Acústico (Coro de Ecosistema + Ruido Urbano):** Escenas con múltiples especies cantando a la vez en bandas de frecuencia separadas y simulador de ruido de tráfico (`80–600 Hz`) para observar el enmascaramiento acústico.
 - **Juego interactivo «Adivina el Ave»:** Identifica la especie oculta por su canto y espectrograma en vivo usando pistas progresivas, puntaje y racha guardada.
 - **Selección anatómica múltiple:** Haz clic sobre *Pico*, *Cabeza (Vibrato)*, *Garganta*, *Tráquea*, *Siringe (Dual)* y *Sacos Aéreos* para ajustar sus parámetros en tiempo real.
 - **Teclado Vocal (Canto por Nota):** Piano interactivo de 17 teclas con soporte para ratón, glissando táctil en móviles, teclado físico (`A–L / Ñ`, sostenidos `W E T Y U O P`, octava `Z / X`) y grabador de melodías.

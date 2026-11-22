@@ -155,6 +155,47 @@ export const SPECIES_EDUCATION = {
       'Su tráquea larga actúa como un tubo resonador grave que enfatiza armónicos bajos y un formante nasal profundo.',
     funFact:
       'Durante la migración en «V», las llamadas nasales graves permiten mantener la coordinación de la bandada incluso entre niebla o de noche.'
+  },
+  guacamaya: {
+    commonName: 'Guacamaya azul-amarilla',
+    scientificName: 'Ara ararauna',
+    region: 'Venezuela (Caracas, Orinoco, Amazonas) y Sudamérica',
+    habitatLabel: 'Selvas húmedas, morichales y ciudades arborizadas',
+    freqRange: '0.6 – 3.5 kHz',
+    songRole: 'Cohesión de bandada en vuelo y contacto de pareja',
+    conservation: 'Preocupación menor (LC)',
+    bioacoustics:
+      'Su siringe traqueobronquial produce pulsos densos ricos en armónicos que atraviesan filtros resonantes abiertos y un pico ganchudo ancho para proyectar llamados potentes a gran distancia.',
+    bioClue:
+      'Emite llamados potentes y ásperos ricos en armónicos, diseñados para mantener contacto entre bandadas en vuelo a larga distancia.',
+    funFact:
+      'En Caracas sobrevuelan libremente bandadas de decenas de guacamayas cada mañana y tarde; además, su lengua gruesa y carnosa les permite modular vocalizaciones complejas.'
+  },
+  buho: {
+    commonName: 'Búho cornudo',
+    scientificName: 'Bubo virginianus',
+    region: 'América (bosques y sabanas)',
+    habitatLabel: 'Bosques nocturnos, quebradas y sabanas arboladas',
+    freqRange: '0.25 – 0.6 kHz',
+    songRole: 'Territorio nocturno a larga distancia',
+    conservation: 'Preocupación menor (LC)',
+    bioacoustics:
+      'Una tráquea ancha y larga junto a una siringe sin tensión excesiva producen ululatos graves casi senoidales; las ondas bajas se difractan alrededor de los troncos sin dispersarse.',
+    funFact:
+      'Sus «cuernos» no son orejas sino penachos de plumas; sus oídos reales son asimétricos para triangular presas en oscuridad total.'
+  },
+  colibri: {
+    commonName: 'Colibrí esmeralda',
+    scientificName: 'Saucerottia tobaci',
+    region: 'Venezuela, Caribe y Sudamérica',
+    habitatLabel: 'Jardines, bosques nublados y matorrales floridos',
+    freqRange: '5.5 – 8.2 kHz',
+    songRole: 'Defensa de parches de néctar y cortejo',
+    conservation: 'Preocupación menor (LC)',
+    bioacoustics:
+      'Su siringe diminuta y tráquea extremadamente corta resuenan por encima de 6 kHz en ráfagas rapidísimas, evitando por completo el enmascaramiento de insectos y viento en graves.',
+    funFact:
+      'Es una de las pocas familias de aves, junto con los pájaros cantores y loros, capaces de aprender vocalizaciones nuevas por imitación.'
   }
 };
 
@@ -260,5 +301,32 @@ export const ANATOMY_EXPERIMENTS = [
       explanation:
         'Paso B (Presión 140% y vibrato intenso): frases rápidas con mayor amplitud y una clara ondulación en zigzag sobre las líneas del espectrograma.'
     }
+  }
+];
+
+export const ECOSYSTEM_SCENES = [
+  {
+    id: 'llanos',
+    title: '🌅 Amanecer Venezolano',
+    species: ['turpial', 'paraulata', 'cristofue'],
+    desc: 'Tres cantores emblemáticos comparten la mañana alternando silbidos aflautados (1.9 kHz), repertorio imitado y llamados nasales trisilábicos.'
+  },
+  {
+    id: 'spectrum',
+    title: '📊 Partición de Espectro',
+    species: ['buho', 'turpial', 'colibri'],
+    desc: 'Demostración pura del Nicho Acústico: el Búho ocupa los graves (~330 Hz), el Turpial la banda media (~2 kHz) y el Colibrí los agudos (>6 kHz) sin solaparse.'
+  },
+  {
+    id: 'caracas',
+    title: '🏙️ Valle Urbano (Caracas)',
+    species: ['guacamaya', 'cristofue', 'cardenalito'],
+    desc: 'Prueba subir el ruido urbano abajo: observa cómo el tráfico (80–600 Hz) enmascara antes a especies graves que a los trinos agudos del Cardenalito.'
+  },
+  {
+    id: 'wetland',
+    title: '🌊 Humedal y Laguna',
+    species: ['goose', 'duck', 'wren'],
+    desc: 'Contraste entre resonadores largos de formantes nasales graves (ganso y pato en el agua) frente a las cascadas agudas del chochín en la orilla.'
   }
 ];

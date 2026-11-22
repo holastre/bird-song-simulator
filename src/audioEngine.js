@@ -137,12 +137,49 @@ export const SPECIES_PRESETS = {
     beak: { aperture: 0.86, beakMod: 0.84 },
     head: { vibratoDepth: 0.48, vibratoRate: 17 },
     motifWeights: ['cardenalitoTrill', 'cardenalitoTrill', 'warble', 'trill']
+  },
+  guacamaya: {
+    name: 'Guacamaya azul-amarilla',
+    baseFreq: 680,
+    pitchSemitones: 0,
+    syrinx: { dualVoice: 0.42, harmonicRichness: 0.82 },
+    airsacs: { pressure: 1.4, tempo: 0.9 },
+    trachea: { resonance: 0.86, lengthFactor: 1.15 },
+    throat: { filterTracking: 0.55, openness: 0.72 },
+    beak: { aperture: 0.92, beakMod: 0.85 },
+    head: { vibratoDepth: 0.2, vibratoRate: 22 },
+    motifWeights: ['macawSquawk', 'macawSquawk', 'macawCall']
+  },
+  buho: {
+    name: 'Búho cornudo',
+    baseFreq: 330,
+    pitchSemitones: 0,
+    syrinx: { dualVoice: 0.08, harmonicRichness: 0.08 },
+    airsacs: { pressure: 1.05, tempo: 0.65 },
+    trachea: { resonance: 0.85, lengthFactor: 1.38 },
+    throat: { filterTracking: 0.95, openness: 0.85 },
+    beak: { aperture: 0.5, beakMod: 0.3 },
+    head: { vibratoDepth: 0.14, vibratoRate: 5.5 },
+    motifWeights: ['owlHoot', 'owlHoot']
+  },
+  colibri: {
+    name: 'Colibrí esmeralda',
+    baseFreq: 6200,
+    pitchSemitones: 0,
+    syrinx: { dualVoice: 0.35, harmonicRichness: 0.25 },
+    airsacs: { pressure: 0.95, tempo: 1.85 },
+    trachea: { resonance: 0.3, lengthFactor: 0.62 },
+    throat: { filterTracking: 0.85, openness: 0.7 },
+    beak: { aperture: 0.9, beakMod: 0.75 },
+    head: { vibratoDepth: 0.3, vibratoRate: 22 },
+    motifWeights: ['hummingbirdChatter', 'hummingbirdChatter', 'chirp']
   }
 };
 
 export class BirdAudioEngine {
   constructor() {
     this.ctx = null;
+    this.vocalAnalyser = null;
     this.analyser = null;
     this.masterGain = null;
     this.dryGain = null;
@@ -154,6 +191,14 @@ export class BirdAudioEngine {
     this.loopTimer = null;
     this.speciesKey = 'nightingale';
     this.activeNotes = new Map();
+
+    // Ecosystem chorus & urban noise state
+    this.isChorusPlaying = false;
+    this.chorusTimers = [];
+    this.onChorusTrigger = null;
+    this.urbanNoiseLevel = 0;
+    this.urbanNoiseGain = null;
+    this.urbanNoiseSource = null;
 
     // Ambient soundscape state
     this.ambienceEnabled = false;
@@ -192,6 +237,10 @@ export class BirdAudioEngine {
       this.masterGain = this.ctx.createGain();
       this.masterGain.gain.value = 0.75;
 
+      this.vocalAnalyser = this.ctx.createAnalyser();
+      this.vocalAnalyser.fftSize = 1024;
+      this.vocalAnalyser.smoothingTimeConstant = 0.72;
+
       this.analyser = this.ctx.createAnalyser();
       this.analyser.fftSize = 2048;
       this.analyser.smoothingTimeConstant = 0.72;
@@ -209,8 +258,9 @@ export class BirdAudioEngine {
       this.masterGain.connect(this.convolver);
       this.convolver.connect(this.wetGain);
 
-      this.dryGain.connect(this.analyser);
-      this.wetGain.connect(this.analyser);
+      this.dryGain.connect(this.vocalAnalyser);
+      this.wetGain.connect(this.vocalAnalyser);
+      this.vocalAnalyser.connect(this.analyser);
       this.analyser.connect(this.ctx.destination);
     }
 
@@ -344,7 +394,11 @@ export class BirdAudioEngine {
       cristofueAlert: ['Llamado de alerta «¡Fué!»', () => this._synthCristofueAlert(now, tempo)],
       mimidRepertoire: ['Repertorio variado (frases repetidas)', () => this._synthMimidRepertoire(now, tempo)],
       turpialSong: ['Silbido aflautado de turpial', () => this._synthTurpialSong(now, tempo)],
-      cardenalitoTrill: ['Gorjeo cristalino de cardenalito', () => this._synthCardenalitoTrill(now, tempo)]
+      cardenalitoTrill: ['Gorjeo cristalino de cardenalito', () => this._synthCardenalitoTrill(now, tempo)],
+      macawSquawk: ['Grito armónico de guacamaya', () => this._synthMacawSquawk(now, tempo)],
+      macawCall: ['Llamado en vuelo «¡Raa-kraa!»', () => this._synthMacawCall(now, tempo)],
+      owlHoot: ['Ululato nocturno grave', () => this._synthOwlHoot(now, tempo)],
+      hummingbirdChatter: ['Chisporroteo ultra-agudo', () => this._synthHummingbirdChatter(now, tempo)]
     };
 
     if (type === 'mimidMimicry') {
@@ -889,6 +943,62 @@ export class BirdAudioEngine {
     return t - now;
   }
 
+  _synthMacawSquawk(now, tempo) {
+    const base = this.getEffectiveBaseFreq();
+    const count = 1 + Math.floor(Math.random() * 2);
+    let t = now;
+    for (let i = 0; i < count; i++) {
+      const dur = (0.34 + Math.random() * 0.08) / tempo;
+      this._synthNasalCall(t, dur, base * 1.08, base * 1.28, base * 0.78, 1650, 72);
+      t += dur + 0.16 / tempo;
+    }
+    return t - now;
+  }
+
+  _synthMacawCall(now, tempo) {
+    const base = this.getEffectiveBaseFreq();
+    let t = now;
+    const d1 = 0.16 / tempo;
+    this._synthNasalCall(t, d1, base * 0.96, base * 1.32, base * 1.05, 1750, 76);
+    t += d1 + 0.05 / tempo;
+
+    const d2 = 0.28 / tempo;
+    this._synthNasalCall(t, d2, base * 1.12, base * 1.26, base * 0.74, 1600, 70);
+    t += d2;
+    return t - now;
+  }
+
+  _synthOwlHoot(now, tempo) {
+    const base = this.getEffectiveBaseFreq();
+    let t = now;
+    // Classic 4-note nocturnal hoot: huu — hu-hu — huuuu
+    const pattern = [
+      { dur: 0.34, gap: 0.22, f1: base * 1.02, f2: base * 0.96 },
+      { dur: 0.14, gap: 0.09, f1: base * 1.0, f2: base * 0.98 },
+      { dur: 0.16, gap: 0.18, f1: base * 1.04, f2: base * 0.96 },
+      { dur: 0.48, gap: 0, f1: base * 1.0, f2: base * 0.88 }
+    ];
+    for (const note of pattern) {
+      const d = note.dur / tempo;
+      this._synthSyllable(t, d, note.f1, note.f2, { fmScale: 0.05 });
+      t += d + note.gap / tempo;
+    }
+    return t - now;
+  }
+
+  _synthHummingbirdChatter(now, tempo) {
+    const base = this.getEffectiveBaseFreq();
+    const count = 7 + Math.floor(Math.random() * 3);
+    let t = now;
+    for (let i = 0; i < count; i++) {
+      const dur = (0.032 + Math.random() * 0.016) / tempo;
+      const f1 = base * (0.95 + Math.random() * 0.3);
+      this._synthSyllable(t, dur, f1, f1 * 0.78, { fmScale: 0.18, dualRatio: 1.18 });
+      t += dur + 0.022 / tempo;
+    }
+    return t - now;
+  }
+
   /**
    * Starts a sustained bird vocalization at an exact musical frequency (piano key),
    * supporting real-time modulation via updateLiveParams().
@@ -902,7 +1012,8 @@ export class BirdAudioEngine {
     const now = this.ctx.currentTime;
     const freqHz = this.getTransposedNoteFreq(baseNoteHz);
     const { syrinx, trachea, throat, beak, airsacs, head } = this.params;
-    const isWaterfowl = this.speciesKey === 'duck' || this.speciesKey === 'goose';
+    const isWaterfowl =
+      this.speciesKey === 'duck' || this.speciesKey === 'goose' || this.speciesKey === 'guacamaya';
     const targetFilterFreq = isWaterfowl ? Math.min(12000, Math.max(950, freqHz * 1.35)) : freqHz;
 
     const tracheaFilter = this.ctx.createBiquadFilter();
@@ -959,7 +1070,8 @@ export class BirdAudioEngine {
 
       const roughOsc = this.ctx.createOscillator();
       const roughGain = this.ctx.createGain();
-      roughOsc.frequency.setValueAtTime(this.speciesKey === 'goose' ? 42 : 58, now);
+      const roughHz = this.speciesKey === 'goose' ? 42 : this.speciesKey === 'guacamaya' ? 72 : 58;
+      roughOsc.frequency.setValueAtTime(roughHz, now);
       roughGain.gain.setValueAtTime(freqHz * 0.11 * (0.4 + syrinx.harmonicRichness), now);
       roughOsc.connect(roughGain);
       roughGain.connect(osc.frequency);
@@ -1269,5 +1381,106 @@ export class BirdAudioEngine {
     }
 
     return new Blob([buffer], { type: 'audio/wav' });
+  }
+
+  /**
+   * Simulates low-frequency urban traffic noise (80–600 Hz) routed directly to the
+   * spectrogram analyser so masking is visible without falsely animating the bird's beak.
+   */
+  setUrbanNoise(level) {
+    this.urbanNoiseLevel = level;
+    if (level <= 0.01 && !this.urbanNoiseSource) return;
+
+    this.ensureContext();
+    const now = this.ctx.currentTime;
+
+    if (level > 0.01 && !this.urbanNoiseSource) {
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+      src.loop = true;
+
+      const lowpass = this.ctx.createBiquadFilter();
+      lowpass.type = 'lowpass';
+      lowpass.frequency.value = 560;
+      lowpass.Q.value = 1.1;
+
+      const rumble = this.ctx.createBiquadFilter();
+      rumble.type = 'peaking';
+      rumble.frequency.value = 180;
+      rumble.Q.value = 1.0;
+      rumble.gain.value = 6;
+
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, now);
+
+      src.connect(lowpass);
+      lowpass.connect(rumble);
+      rumble.connect(gain);
+      gain.connect(this.analyser);
+      src.start(now);
+
+      this.urbanNoiseSource = src;
+      this.urbanNoiseGain = gain;
+    }
+
+    if (this.urbanNoiseGain) {
+      const targetGain = level > 0.01 ? level * 0.42 : 0.0001;
+      this.urbanNoiseGain.gain.setTargetAtTime(targetGain, now, 0.12);
+    }
+  }
+
+  /**
+   * Plays an ecosystem chorus with multiple bird species interleaved in real time
+   * to demonstrate Acoustic Niche partitioning on the spectrogram.
+   */
+  startChorus(speciesKeys) {
+    this.ensureContext();
+    this.stopChorus();
+    if (!Array.isArray(speciesKeys) || speciesKeys.length === 0) return;
+
+    this.isChorusPlaying = true;
+
+    const scheduleBird = (spKey, delayMs) => {
+      const timerId = setTimeout(() => {
+        if (!this.isChorusPlaying) return;
+        const preset = SPECIES_PRESETS[spKey];
+        if (!preset) return;
+
+        const savedSpecies = this.speciesKey;
+        const savedParams = this.params;
+        const prevPhraseHandler = this.onPhraseChange;
+        let dur = 0.8;
+
+        try {
+          this.speciesKey = spKey;
+          this.params = JSON.parse(JSON.stringify(preset));
+          this.onPhraseChange = null;
+          dur = this._playRandomPhrase();
+        } finally {
+          this.speciesKey = savedSpecies;
+          this.params = savedParams;
+          this.onPhraseChange = prevPhraseHandler;
+        }
+
+        if (this.onChorusTrigger) {
+          this.onChorusTrigger(spKey, this.telemetry.phraseLabel);
+        }
+
+        const nextDelayMs = (dur + 0.9 + Math.random() * 1.6) * 1000;
+        scheduleBird(spKey, nextDelayMs);
+      }, delayMs);
+
+      this.chorusTimers.push(timerId);
+    };
+
+    speciesKeys.forEach((spKey, idx) => {
+      scheduleBird(spKey, idx * 650);
+    });
+  }
+
+  stopChorus() {
+    this.isChorusPlaying = false;
+    this.chorusTimers.forEach((id) => clearTimeout(id));
+    this.chorusTimers = [];
   }
 }

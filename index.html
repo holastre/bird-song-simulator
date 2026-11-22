@@ -32,6 +32,7 @@
               <option value="cardenalito">Cardenalito (Spinus cucullatus)</option>
               <option value="cristofue">Cristofué / Bienteveo (Pitangus sulphuratus)</option>
               <option value="paraulata">Paraulata llanera (Mimus gilvus)</option>
+              <option value="guacamaya">Guacamaya azul-amarilla (Ara ararauna)</option>
               <option value="thrush">Zorzal patagónico (Turdus falcklandii)</option>
             </optgroup>
             <optgroup label="🌍 Aves Cantoras Clásicas">
@@ -43,6 +44,10 @@
             <optgroup label="🦆 Aves Acuáticas (Anátidas)">
               <option value="duck">Ánade real / Pato (Anas platyrhynchos)</option>
               <option value="goose">Ganso común (Anser anser)</option>
+            </optgroup>
+            <optgroup label="🦉 Extremos del Espectro (Búho y Colibrí)">
+              <option value="buho">Búho cornudo (Bubo virginianus)</option>
+              <option value="colibri">Colibrí esmeralda (Saucerottia tobaci)</option>
             </optgroup>
           </select>
         </div>
@@ -140,6 +145,10 @@
               <!-- Main Bird Silhouette -->
               <path id="birdBody" d="M 215 130 C 200 100, 225 65, 265 65 C 300 65, 325 90, 330 120 C 365 155, 425 200, 445 265 C 430 305, 385 330, 325 330 C 260 330, 215 285, 210 225 C 208 185, 212 155, 215 130 Z"
                     fill="url(#bodyGrad)" stroke="#1a2229" stroke-width="2" />
+
+              <!-- Species-specific owl ear tufts -->
+              <path id="earTufts" class="species-feature" d="M 228 74 L 214 48 L 246 66 M 276 66 L 298 46 L 296 78"
+                    fill="#4a3b2e" stroke="#241c15" stroke-width="2" stroke-linejoin="round" opacity="0" />
 
               <!-- Species-specific head cap (e.g. Austral Thrush / Mallard) -->
               <path id="headCap" class="species-feature" d="M 213 114 C 208 88, 228 63, 265 63 C 298 63, 322 84, 326 112 C 296 108, 255 112, 213 114 Z"
@@ -304,7 +313,7 @@
 
           <div class="control-row">
             <label for="baseFreqSlider">Frecuencia base (Hz)</label>
-            <input type="range" id="baseFreqSlider" min="150" max="5500" step="10" value="2400" />
+            <input type="range" id="baseFreqSlider" min="150" max="7500" step="10" value="2400" />
           </div>
 
           <div class="control-row">
@@ -361,6 +370,29 @@
       <div id="experimentsGrid" class="experiments-grid"></div>
       <div id="experimentFeedback" class="exp-feedback">
         Elige un experimento para comparar paso <strong>A vs. B</strong> directamente sobre la anatomía del ave activa.
+      </div>
+    </section>
+
+    <!-- Acoustic Niche Ecosystem Chorus & Urban Noise -->
+    <section class="panel ecosystem-card" aria-label="Nicho acústico y coro de ecosistema">
+      <div class="piano-header">
+        <div>
+          <h3>Nicho Acústico: Coro de Ecosistema y Ruido Urbano</h3>
+          <p class="hint">Escucha varias especies a la vez y observa cómo cada una ocupa su propia franja en el espectrograma</p>
+        </div>
+        <button id="stopChorusBtn" class="btn btn-xs" disabled title="Detener el coro de ecosistema">■ Detener coro</button>
+      </div>
+
+      <div id="ecosystemGrid" class="ecosystem-grid"></div>
+
+      <div class="urban-noise-bar">
+        <label for="urbanNoiseSlider">🚗 Ruido urbano / tráfico (enmascaramiento 80–600 Hz)</label>
+        <input type="range" id="urbanNoiseSlider" min="0" max="1" step="0.05" value="0" />
+        <span id="urbanNoiseReadout" class="badge-value">0%</span>
+      </div>
+
+      <div id="ecosystemFeedback" class="eco-feedback">
+        Selecciona una escena para activar el coro simultáneo, o sube el ruido urbano para ver cómo el tráfico tapa las frecuencias graves.
       </div>
     </section>
 

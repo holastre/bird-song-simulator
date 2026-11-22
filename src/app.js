@@ -1,6 +1,11 @@
 import { BirdAudioEngine, SPECIES_PRESETS } from './audioEngine.js';
 import { SPECIES_VISUALS } from './speciesVisuals.js';
-import { SPECIES_EDUCATION, SPECTROGRAM_GUIDE, ANATOMY_EXPERIMENTS } from './speciesEducation.js';
+import {
+  SPECIES_EDUCATION,
+  SPECTROGRAM_GUIDE,
+  ANATOMY_EXPERIMENTS,
+  ECOSYSTEM_SCENES
+} from './speciesEducation.js';
 import { BirdQuizGame } from './quiz.js';
 
 const PART_METADATA = {
@@ -104,6 +109,12 @@ const quizHintsBox = document.getElementById('quizHintsBox');
 const quizOptions = document.getElementById('quizOptions');
 const quizFeedback = document.getElementById('quizFeedback');
 
+const ecosystemGrid = document.getElementById('ecosystemGrid');
+const stopChorusBtn = document.getElementById('stopChorusBtn');
+const urbanNoiseSlider = document.getElementById('urbanNoiseSlider');
+const urbanNoiseReadout = document.getElementById('urbanNoiseReadout');
+const ecosystemFeedback = document.getElementById('ecosystemFeedback');
+
 const quiz = new BirdQuizGame();
 const ALL_SPECIES_KEYS = Object.keys(SPECIES_PRESETS);
 
@@ -144,6 +155,7 @@ const speciesSvgEls = {
   eyeRing: document.getElementById('eyeRing'),
   eyeBrow: document.getElementById('eyeBrow'),
   eyeMask: document.getElementById('eyeMask'),
+  earTufts: document.getElementById('earTufts'),
   throatBib: document.getElementById('throatBib'),
   eyeIris: document.getElementById('eyeIris'),
   wingBars: document.getElementById('wingBars'),
@@ -191,7 +203,9 @@ function applySpeciesVisuals(speciesKey) {
   speciesSvgEls.eyeBrow.setAttribute('stroke', v.features.eyeBrowStroke || '#e9d8c4');
   speciesSvgEls.eyeBrow.setAttribute('stroke-width', v.features.eyeBrowWidth || '3.2');
   speciesSvgEls.eyeMask.setAttribute('opacity', v.features.eyeMask ? '0.96' : '0');
+  speciesSvgEls.eyeMask.setAttribute('fill', v.features.eyeMaskFill || '#171a1f');
   speciesSvgEls.eyeMask.setAttribute('d', v.features.eyeMaskPath || DEFAULT_EYE_MASK_PATH);
+  speciesSvgEls.earTufts.setAttribute('opacity', v.features.earTufts ? '0.96' : '0');
   speciesSvgEls.eyeIris.setAttribute('fill', v.features.irisColor || '#11161b');
   speciesSvgEls.wingBars.setAttribute('opacity', v.features.wingBars ? '0.95' : '0');
   speciesSvgEls.wingBars.setAttribute('stroke', v.features.wingBarsStroke || '#f1f5f9');
@@ -363,6 +377,7 @@ playBtn.addEventListener('click', () => {
     playBtn.classList.remove('playing');
     playBtn.innerHTML = '<span class="icon-play">▶</span> Cantar';
   } else {
+    stopEcosystemUI();
     engine.startSinging();
     playBtn.classList.add('playing');
     playBtn.innerHTML = '■ Detener';
@@ -445,6 +460,7 @@ reverbSlider.addEventListener('input', (e) => {
 // Spectrogram & Anatomical Animation Loop
 let freqData = null;
 let timeData = null;
+let vocalTimeData = null;
 let useLogSpectrogram = true;
 
 function updateSpecAxisLabels() {
@@ -479,6 +495,19 @@ function renderLoop() {
   requestAnimationFrame(renderLoop);
 
   let energy = 0;
+  if (engine.vocalAnalyser) {
+    if (!vocalTimeData) {
+      vocalTimeData = new Uint8Array(engine.vocalAnalyser.fftSize);
+    }
+    engine.vocalAnalyser.getByteTimeDomainData(vocalTimeData);
+    let vocalSumSq = 0;
+    for (let i = 0; i < vocalTimeData.length; i++) {
+      const v = (vocalTimeData[i] - 128) / 128;
+      vocalSumSq += v * v;
+    }
+    energy = Math.min(1, Math.sqrt(vocalSumSq / vocalTimeData.length) * 4.2);
+  }
+
   if (engine.analyser) {
     if (!freqData) {
       freqData = new Uint8Array(engine.analyser.frequencyBinCount);
@@ -487,14 +516,6 @@ function renderLoop() {
 
     engine.analyser.getByteFrequencyData(freqData);
     engine.analyser.getByteTimeDomainData(timeData);
-
-    // Compute RMS energy
-    let sumSq = 0;
-    for (let i = 0; i < timeData.length; i++) {
-      const v = (timeData[i] - 128) / 128;
-      sumSq += v * v;
-    }
-    energy = Math.min(1, Math.sqrt(sumSq / timeData.length) * 4.2);
 
     // 1. Shift Spectrogram 2px left and draw new column
     const w = specCanvas.width;
@@ -579,7 +600,9 @@ const PIANO_LAYOUT = [
 
 const SPECIES_DEFAULT_OCTAVE = {
   goose: 3,
+  buho: 4,
   duck: 4,
+  guacamaya: 5,
   turpial: 6,
   blackbird: 6,
   thrush: 6,
@@ -588,7 +611,8 @@ const SPECIES_DEFAULT_OCTAVE = {
   nightingale: 6,
   cardenalito: 7,
   canary: 7,
-  wren: 7
+  wren: 7,
+  colibri: 8
 };
 
 let currentOctave = 6;
@@ -1030,6 +1054,11 @@ function handleQuizAnswer(chosenKey) {
 }
 
 function enterQuizMode() {
+  stopEcosystemUI();
+  urbanNoiseSlider.value = 0;
+  urbanNoiseReadout.textContent = '0%';
+  engine.setUrbanNoise(0);
+
   quiz.active = true;
   quizModeBtn.classList.add('active-toggle');
   speciesSelect.disabled = true;
@@ -1088,12 +1117,108 @@ quizExitBtn.addEventListener('click', () => {
   exitQuizMode();
 });
 
+// Acoustic Niche Ecosystem Chorus & Urban Noise
+const ecoBtnById = new Map();
+const ecoChipsByKey = new Map();
+const ecoChipTimers = new Map();
+
+function stopEcosystemUI() {
+  engine.stopChorus();
+  stopChorusBtn.disabled = true;
+  ecoBtnById.forEach((btn) => btn.classList.remove('active-eco'));
+  ecoChipsByKey.forEach((chips) => chips.forEach((c) => c.classList.remove('singing-now')));
+  if (!engine.isPlaying && engine.activeNotes.size === 0 && !quiz.active) {
+    activePhraseLabel.textContent = 'En espera';
+  }
+}
+
+function startEcosystemScene(scene) {
+  if (quiz.active) exitQuizMode();
+  if (engine.isPlaying) {
+    engine.stopSinging();
+    playBtn.classList.remove('playing');
+    playBtn.innerHTML = '<span class="icon-play">▶</span> Cantar';
+  }
+  engine.stopAllNotes();
+  clearPianoActiveClasses();
+
+  ecoBtnById.forEach((btn, id) => btn.classList.toggle('active-eco', id === scene.id));
+  stopChorusBtn.disabled = false;
+  ecosystemFeedback.innerHTML = `<strong>${scene.title}:</strong> ${scene.desc}`;
+
+  engine.startChorus(scene.species);
+}
+
+engine.onChorusTrigger = (spKey, phraseLabel) => {
+  const name = SPECIES_EDUCATION[spKey]?.commonName || SPECIES_PRESETS[spKey]?.name || spKey;
+  activePhraseLabel.textContent = `Coro · ${name}`;
+
+  const chips = ecoChipsByKey.get(spKey) || [];
+  chips.forEach((chip) => chip.classList.add('singing-now'));
+  if (ecoChipTimers.has(spKey)) clearTimeout(ecoChipTimers.get(spKey));
+  ecoChipTimers.set(
+    spKey,
+    setTimeout(() => {
+      chips.forEach((chip) => chip.classList.remove('singing-now'));
+    }, 900)
+  );
+};
+
+function buildEcosystemPanel() {
+  ecosystemGrid.innerHTML = '';
+  ecoBtnById.clear();
+  ecoChipsByKey.clear();
+
+  ECOSYSTEM_SCENES.forEach((scene) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'eco-btn';
+    btn.dataset.sceneId = scene.id;
+
+    const title = document.createElement('span');
+    title.className = 'eco-btn-title';
+    title.textContent = scene.title;
+
+    const chipsWrap = document.createElement('div');
+    chipsWrap.className = 'eco-chips';
+
+    scene.species.forEach((spKey) => {
+      const chip = document.createElement('span');
+      chip.className = 'eco-chip';
+      chip.textContent = SPECIES_PRESETS[spKey]?.name || spKey;
+      chipsWrap.appendChild(chip);
+      if (!ecoChipsByKey.has(spKey)) ecoChipsByKey.set(spKey, []);
+      ecoChipsByKey.get(spKey).push(chip);
+    });
+
+    btn.appendChild(title);
+    btn.appendChild(chipsWrap);
+    btn.addEventListener('click', () => startEcosystemScene(scene));
+
+    ecosystemGrid.appendChild(btn);
+    ecoBtnById.set(scene.id, btn);
+  });
+}
+
+stopChorusBtn.addEventListener('click', () => {
+  stopEcosystemUI();
+  ecosystemFeedback.innerHTML =
+    'Selecciona una escena para activar el coro simultáneo, o sube el ruido urbano para ver cómo el tráfico tapa las frecuencias graves.';
+});
+
+urbanNoiseSlider.addEventListener('input', (e) => {
+  const val = Number(e.target.value);
+  urbanNoiseReadout.textContent = `${Math.round(val * 100)}%`;
+  engine.setUrbanNoise(val);
+});
+
 // Initialize UI
 engine.setSpecies(speciesSelect.value);
 applySpeciesVisuals(speciesSelect.value);
 renderSpeciesEducation(speciesSelect.value);
 renderSpectrogramGuide();
 buildExperimentsLab();
+buildEcosystemPanel();
 setDefaultOctaveForSpecies(speciesSelect.value);
 updateSpecAxisLabels();
 buildPianoKeyboard();

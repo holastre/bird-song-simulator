@@ -393,5 +393,127 @@ export const SPECIES_VISUALS = {
       tailTips: false,
       neckCollar: false
     }
+  },
+
+  guacamaya: {
+    label: 'Guacamaya azul-amarilla · Ara ararauna',
+    habitat: 'forest',
+    tracheaPath: 'M 247 156 Q 266 184 275 209',
+    bodyGrad: ['#0284c7', '#0369a1', '#075985'],
+    bellyGrad: ['#fde047', '#f59e0b'],
+    wingGrad: ['#0ea5e9', '#0369a1'],
+    tailColors: ['#0369a1', '#0284c7'],
+    legsColor: '#4b5563',
+    beak: {
+      // Large, deeply curved hooked macaw bill
+      upperPath: 'M 218 96 C 180 90, 146 104, 142 132 C 154 126, 170 120, 214 119 Z',
+      lowerPath: 'M 214 119 C 194 128, 174 130, 168 123 L 218 128 Z',
+      upperFill: '#1f242b',
+      lowerFill: '#111418',
+      stroke: '#090b0d'
+    },
+    bodyPath:
+      'M 214 128 C 199 96, 224 60, 266 60 C 304 60, 330 88, 336 122 C 374 158, 434 204, 452 268 C 436 310, 390 335, 326 335 C 258 335, 214 288, 209 225 C 207 185, 211 154, 214 128 Z',
+    bellyPath:
+      'M 216 156 C 204 204, 212 278, 268 315 C 308 335, 358 326, 382 302 C 334 292, 276 246, 255 178 Z',
+    wingPath:
+      'M 288 167 C 350 160, 420 202, 452 274 C 414 280, 348 262, 296 222 C 276 204, 274 179, 288 167 Z',
+    // Long macaw tail
+    tail1Path: 'M 412 280 L 606 352 L 592 374 L 396 306 Z',
+    tail2Path: 'M 420 272 L 618 330 L 608 352 L 406 292 Z',
+    features: {
+      eyeRing: false,
+      eyeBrow: false,
+      headCap: true,
+      headCapFill: '#10b981',
+      eyeMask: true,
+      eyeMaskFill: '#f8fafc',
+      eyeMaskPath: 'M 214 96 C 236 92, 266 96, 272 114 C 254 122, 230 122, 214 116 Z',
+      irisColor: '#facc15',
+      throatBib: true,
+      throatBibFill: '#111318',
+      earTufts: false,
+      wingBars: false,
+      tailTips: false,
+      neckCollar: false
+    }
+  },
+
+  buho: {
+    label: 'Búho cornudo · Bubo virginianus',
+    habitat: 'forest',
+    tracheaPath: 'M 246 155 C 232 175, 286 186, 274 209',
+    bodyGrad: ['#786350', '#544335', '#33281f'],
+    bellyGrad: ['#dfd0be', '#a68e76'],
+    wingGrad: ['#5c4a3a', '#30251c'],
+    tailColors: ['#3b2f25', '#4c3d30'],
+    legsColor: '#8c7762',
+    beak: {
+      // Short, hooked nocturnal raptor bill
+      upperPath: 'M 218 104 C 198 104, 184 112, 182 124 C 190 120, 200 118, 214 119 Z',
+      lowerPath: 'M 214 119 L 188 120 L 217 126 Z',
+      upperFill: '#292524',
+      lowerFill: '#1c1917',
+      stroke: '#0c0a09'
+    },
+    bodyPath:
+      'M 215 126 C 202 96, 224 62, 264 62 C 304 62, 328 90, 334 124 C 370 158, 424 202, 438 264 C 424 304, 382 332, 322 332 C 256 332, 212 288, 208 226 C 206 186, 210 154, 215 126 Z',
+    bellyPath:
+      'M 216 158 C 206 206, 214 276, 268 312 C 308 332, 354 322, 376 300 C 330 290, 276 244, 255 178 Z',
+    wingPath:
+      'M 284 170 C 344 164, 410 202, 438 268 C 402 274, 342 258, 294 222 C 274 204, 272 182, 284 170 Z',
+    tail1Path: 'M 404 278 L 526 320 L 516 338 L 390 302 Z',
+    tail2Path: 'M 412 270 L 538 302 L 530 322 L 400 290 Z',
+    features: {
+      eyeRing: true,
+      eyeRingStroke: '#2b221a',
+      irisColor: '#facc15',
+      earTufts: true,
+      eyeBrow: false,
+      headCap: false,
+      eyeMask: false,
+      throatBib: false,
+      wingBars: false,
+      tailTips: false,
+      neckCollar: false
+    }
+  },
+
+  colibri: {
+    label: 'Colibrí esmeralda · Saucerottia tobaci',
+    habitat: 'forest',
+    tracheaPath: 'M 250 159 L 271 203',
+    bodyGrad: ['#10b981', '#059669', '#064e3b'],
+    bellyGrad: ['#34d399', '#047857'],
+    wingGrad: ['#1e3a5f', '#0f172a'],
+    tailColors: ['#0f2942', '#173854'],
+    legsColor: '#334155',
+    beak: {
+      // Very long, needle-fine nectar-feeding bill
+      upperPath: 'M 218 108 L 106 115 L 215 117 Z',
+      lowerPath: 'M 215 117 L 110 117 L 218 122 Z',
+      upperFill: '#1e293b',
+      lowerFill: '#475569',
+      stroke: '#0f172a'
+    },
+    bodyPath:
+      'M 216 130 C 204 102, 226 68, 263 68 C 295 68, 318 92, 322 122 C 354 154, 404 196, 420 256 C 406 292, 368 318, 318 318 C 260 318, 218 278, 213 222 C 211 186, 214 156, 216 130 Z',
+    bellyPath:
+      'M 218 160 C 209 200, 216 266, 268 302 C 304 320, 344 310, 364 290 C 322 280, 274 240, 255 180 Z',
+    wingPath:
+      'M 282 170 C 336 164, 396 198, 426 262 C 392 268, 334 252, 290 218 C 272 204, 270 182, 282 170 Z',
+    tail1Path: 'M 396 272 L 538 316 L 528 334 L 384 296 Z',
+    tail2Path: 'M 404 264 L 550 296 L 542 314 L 392 284 Z',
+    features: {
+      eyeRing: false,
+      eyeBrow: false,
+      headCap: false,
+      eyeMask: false,
+      throatBib: false,
+      earTufts: false,
+      wingBars: false,
+      tailTips: false,
+      neckCollar: false
+    }
   }
 };
