@@ -657,6 +657,241 @@ canvas {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+/* Educational Species Card */
+.edu-species-card {
+  gap: 8px;
+}
+
+.edu-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.edu-card-top h3 {
+  font-size: 0.92rem;
+  color: var(--text);
+}
+
+.edu-sci {
+  font-style: italic;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.edu-meta-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.edu-tag {
+  font-size: 0.72rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: #bae6fd;
+}
+
+.edu-tag.muted {
+  background: rgba(148, 163, 184, 0.1);
+  border-color: rgba(148, 163, 184, 0.24);
+  color: #cbd5e1;
+}
+
+.edu-tag.danger {
+  background: rgba(251, 113, 133, 0.16);
+  border-color: rgba(251, 113, 133, 0.5);
+  color: #fecdd3;
+  font-weight: 600;
+}
+
+.edu-bio-text {
+  font-size: 0.8rem;
+  color: #d6e2ee;
+  line-height: 1.45;
+}
+
+.edu-funfact {
+  font-size: 0.77rem;
+  color: #fde68a;
+  background: rgba(251, 191, 36, 0.08);
+  border-left: 3px solid var(--amber);
+  padding: 6px 9px;
+  border-radius: 0 6px 6px 0;
+}
+
+/* Spectrogram Reading Guide */
+.spec-guide {
+  margin-top: 2px;
+  background: rgba(11, 17, 23, 0.55);
+  border: 1px solid #223242;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.spec-guide summary {
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #7dd3fc;
+  user-select: none;
+}
+
+.spec-guide-grid {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.spec-guide-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: rgba(17, 26, 35, 0.8);
+  border: 1px solid #1e2d3b;
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+
+.spec-swatch {
+  width: 34px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  background-color: #080d12;
+  border: 1px solid #243647;
+  position: relative;
+  overflow: hidden;
+}
+
+.swatch-whistle::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: 11px;
+  height: 2px;
+  background: linear-gradient(90deg, #38bdf8, #fbbf24);
+  border-radius: 2px;
+}
+
+.swatch-trill::after {
+  content: '';
+  position: absolute;
+  inset: 4px 3px;
+  background: repeating-linear-gradient(
+    90deg,
+    #38bdf8 0 2px,
+    transparent 2px 5px
+  );
+}
+
+.swatch-nasal::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  background: repeating-linear-gradient(
+    0deg,
+    #fbbf24 0 2px,
+    transparent 2px 6px
+  );
+  opacity: 0.9;
+}
+
+.swatch-dual::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: 6px;
+  height: 11px;
+  border-top: 2px solid #38bdf8;
+  border-bottom: 2px solid #fb7185;
+  border-radius: 6px;
+}
+
+.spec-guide-text strong {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--text);
+}
+
+.spec-guide-text span {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--muted);
+  line-height: 1.3;
+}
+
+/* Guided Experiments Lab */
+.edu-lab-card {
+  gap: 12px;
+}
+
+.experiments-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.exp-btn {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 9px;
+  padding: 10px 12px;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: all 0.16s ease;
+}
+
+.exp-btn:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.exp-btn.active-exp {
+  border-color: var(--accent);
+  background: rgba(56, 189, 248, 0.12);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.18);
+}
+
+.exp-btn-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.exp-btn-phase {
+  font-size: 0.72rem;
+  color: #7dd3fc;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.exp-feedback {
+  background: rgba(11, 17, 23, 0.65);
+  border: 1px solid #223242;
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  padding: 9px 12px;
+  font-size: 0.81rem;
+  color: #dbeafe;
+  line-height: 1.45;
+}
+
+@media (max-width: 980px) {
+  .experiments-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* Mobile & Touch Optimization */
 @media (max-width: 640px) {
   .app-shell {
@@ -753,5 +988,18 @@ canvas {
 
   .piano-key .kbd-hint {
     display: none;
+  }
+
+  .spec-guide-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .experiments-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .exp-btn {
+    padding: 8px 9px;
   }
 }

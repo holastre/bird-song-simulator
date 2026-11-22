@@ -27,15 +27,23 @@
         <div class="species-picker">
           <label for="speciesSelect">Especie</label>
           <select id="speciesSelect">
-            <option value="nightingale">Ruiseñor común (Luscinia megarhynchos)</option>
-            <option value="blackbird">Mirlo común (Turdus merula)</option>
-            <option value="canary">Canario doméstico (Serinus canaria)</option>
-            <option value="thrush">Zorzal patagónico (Turdus falcklandii)</option>
-            <option value="wren">Chochín / Ratona (Troglodytes)</option>
-            <option value="duck">Ánade real / Pato (Anas platyrhynchos)</option>
-            <option value="goose">Ganso común (Anser anser)</option>
-            <option value="cristofue">Cristofué / Bienteveo (Pitangus sulphuratus)</option>
-            <option value="paraulata">Paraulata llanera (Mimus gilvus)</option>
+            <optgroup label="🇻🇪 Aves de Venezuela y Sudamérica">
+              <option value="turpial">Turpial venezolano (Icterus icterus)</option>
+              <option value="cardenalito">Cardenalito (Spinus cucullatus)</option>
+              <option value="cristofue">Cristofué / Bienteveo (Pitangus sulphuratus)</option>
+              <option value="paraulata">Paraulata llanera (Mimus gilvus)</option>
+              <option value="thrush">Zorzal patagónico (Turdus falcklandii)</option>
+            </optgroup>
+            <optgroup label="🌍 Aves Cantoras Clásicas">
+              <option value="nightingale">Ruiseñor común (Luscinia megarhynchos)</option>
+              <option value="blackbird">Mirlo común (Turdus merula)</option>
+              <option value="canary">Canario doméstico (Serinus canaria)</option>
+              <option value="wren">Chochín / Ratona (Troglodytes)</option>
+            </optgroup>
+            <optgroup label="🦆 Aves Acuáticas (Anátidas)">
+              <option value="duck">Ánade real / Pato (Anas platyrhynchos)</option>
+              <option value="goose">Ganso común (Anser anser)</option>
+            </optgroup>
           </select>
         </div>
 
@@ -248,6 +256,9 @@
           <span class="summary-label">Partes seleccionadas:</span>
           <div id="selectedChips" class="chips-container"></div>
         </div>
+
+        <!-- Bioacoustic & Ornithological Species Card -->
+        <div id="speciesEduCard" class="card edu-species-card" aria-live="polite"></div>
       </section>
 
       <!-- Right: Pitch, Multi-Part Controls & Spectrogram -->
@@ -301,9 +312,30 @@
             <div id="specAxis" class="spec-axis" aria-hidden="true"></div>
           </div>
           <canvas id="waveformCanvas" width="520" height="56"></canvas>
+
+          <!-- Spectrogram Reading Guide -->
+          <details class="spec-guide" open>
+            <summary>Guía rápida: cómo leer el espectrograma</summary>
+            <div id="specGuideGrid" class="spec-guide-grid"></div>
+          </details>
         </div>
       </section>
     </main>
+
+    <!-- Guided Anatomy Experiments Lab -->
+    <section class="panel edu-lab-card" aria-label="Laboratorio guiado de bioacústica">
+      <div class="piano-header">
+        <div>
+          <h3>Laboratorio Guiado: Experimentos de Bioacústica</h3>
+          <p class="hint">Pulsa un experimento para alternar entre los estados <strong>A</strong> y <strong>B</strong>, escuchar la diferencia y observar el cambio en el espectrograma</p>
+        </div>
+        <button id="resetExperimentBtn" class="btn btn-xs" title="Volver al preset natural de la especie">↺ Restaurar ave</button>
+      </div>
+      <div id="experimentsGrid" class="experiments-grid"></div>
+      <div id="experimentFeedback" class="exp-feedback">
+        Elige un experimento para comparar paso <strong>A vs. B</strong> directamente sobre la anatomía del ave activa.
+      </div>
+    </section>
 
     <!-- Bottom: Interactive Musical Keyboard -->
     <section class="panel piano-card" aria-label="Teclado musical para el canto">

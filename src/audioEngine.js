@@ -113,6 +113,30 @@ export const SPECIES_PRESETS = {
     beak: { aperture: 0.82, beakMod: 0.78 },
     head: { vibratoDepth: 0.3, vibratoRate: 14 },
     motifWeights: ['mimidRepertoire', 'mimidRepertoire', 'mimidMimicry']
+  },
+  turpial: {
+    name: 'Turpial venezolano',
+    baseFreq: 1950,
+    pitchSemitones: 0,
+    syrinx: { dualVoice: 0.28, harmonicRichness: 0.2 },
+    airsacs: { pressure: 1.12, tempo: 0.95 },
+    trachea: { resonance: 0.72, lengthFactor: 1.08 },
+    throat: { filterTracking: 0.9, openness: 0.65 },
+    beak: { aperture: 0.8, beakMod: 0.7 },
+    head: { vibratoDepth: 0.22, vibratoRate: 9 },
+    motifWeights: ['turpialSong', 'turpialSong', 'whistle']
+  },
+  cardenalito: {
+    name: 'Cardenalito',
+    baseFreq: 3550,
+    pitchSemitones: 2,
+    syrinx: { dualVoice: 0.48, harmonicRichness: 0.3 },
+    airsacs: { pressure: 1.12, tempo: 1.5 },
+    trachea: { resonance: 0.44, lengthFactor: 0.8 },
+    throat: { filterTracking: 0.82, openness: 0.76 },
+    beak: { aperture: 0.86, beakMod: 0.84 },
+    head: { vibratoDepth: 0.48, vibratoRate: 17 },
+    motifWeights: ['cardenalitoTrill', 'cardenalitoTrill', 'warble', 'trill']
   }
 };
 
@@ -273,6 +297,11 @@ export class BirdAudioEngine {
     return dur;
   }
 
+  triggerMotif(type) {
+    this.ensureContext();
+    return this._playPhraseByType(type);
+  }
+
   _updatePhraseLabel(label) {
     this.telemetry.phraseLabel = label;
     if (this.onPhraseChange) this.onPhraseChange(label);
@@ -291,6 +320,10 @@ export class BirdAudioEngine {
   _playRandomPhrase() {
     const weights = this.params.motifWeights || ['whistle', 'trill', 'warble', 'duet'];
     const type = weights[Math.floor(Math.random() * weights.length)];
+    return this._playPhraseByType(type);
+  }
+
+  _playPhraseByType(type) {
     const now = this.ctx.currentTime + 0.03;
     const tempo = this.params.airsacs.tempo;
 
@@ -309,7 +342,9 @@ export class BirdAudioEngine {
       wrenCascade: ['Cascada veloz de ratona', () => this._synthWrenCascade(now, tempo)],
       cristofueCall: ['Llamado «¡Cris-to-fué!»', () => this._synthCristofueCall(now, tempo)],
       cristofueAlert: ['Llamado de alerta «¡Fué!»', () => this._synthCristofueAlert(now, tempo)],
-      mimidRepertoire: ['Repertorio variado (frases repetidas)', () => this._synthMimidRepertoire(now, tempo)]
+      mimidRepertoire: ['Repertorio variado (frases repetidas)', () => this._synthMimidRepertoire(now, tempo)],
+      turpialSong: ['Silbido aflautado de turpial', () => this._synthTurpialSong(now, tempo)],
+      cardenalitoTrill: ['Gorjeo cristalino de cardenalito', () => this._synthCardenalitoTrill(now, tempo)]
     };
 
     if (type === 'mimidMimicry') {
@@ -813,6 +848,43 @@ export class BirdAudioEngine {
     for (let r = 0; r < 2; r++) {
       t += this._mimidSyllable('slur', t, tempo, base);
       t += 0.06 / tempo;
+    }
+    return t - now;
+  }
+
+  _synthTurpialSong(now, tempo) {
+    const base = this.getEffectiveBaseFreq();
+    let t = now;
+    // Clear flute-like rhythmic Venezuelan Troupial motif
+    const d1 = 0.14 / tempo;
+    this._synthSyllable(t, d1, base * 0.82, base * 0.9, { fmScale: 0.12 });
+    t += d1 + 0.06 / tempo;
+
+    const d2 = 0.24 / tempo;
+    this._synthSyllable(t, d2, base * 1.18, base * 1.24, { fmScale: 0.1, dualRatio: 1.25 });
+    t += d2 + 0.06 / tempo;
+
+    const d3 = 0.28 / tempo;
+    this._synthSyllable(t, d3, base * 1.04, base * 0.94, { fmScale: 0.12, dualRatio: 1.2 });
+    t += d3;
+    return t - now;
+  }
+
+  _synthCardenalitoTrill(now, tempo) {
+    const base = this.getEffectiveBaseFreq();
+    let t = now;
+    // Brisk crystalline Red Siskin sequence with rising turns + short trill ending
+    const steps = [0.92, 1.08, 1.0, 1.18, 1.28, 1.12];
+    for (let i = 0; i < steps.length; i++) {
+      const dur = (0.065 + (i % 2) * 0.025) / tempo;
+      const f1 = base * steps[i];
+      this._synthSyllable(t, dur, f1, f1 * 1.12, { fmScale: 0.22, dualRatio: 1.25 });
+      t += dur + 0.022 / tempo;
+    }
+    for (let j = 0; j < 4; j++) {
+      const dur = 0.036 / tempo;
+      this._synthSyllable(t, dur, base * 1.22, base * 1.04, { fmScale: 0.26 });
+      t += dur + 0.015 / tempo;
     }
     return t - now;
   }

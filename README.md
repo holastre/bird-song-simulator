@@ -4,7 +4,11 @@ Simulador web interactivo de canto de aves basado en **Web Audio API**, **SVG an
 
 ## Características
 
-- **9 especies con síntesis y anatomía propia:** Ruiseñor común, Mirlo común, Canario doméstico, Zorzal patagónico, Chochín / Ratona, Ánade real (Pato), Ganso común, Cristofué (*Pitangus sulphuratus*) y Paraulata llanera (*Mimus gilvus*, con canto variado e imitaciones).
+- **11 especies agrupadas por región con síntesis y anatomía propia:**
+  - *Venezuela y Sudamérica:* Turpial venezolano (*Icterus icterus*), Cardenalito (*Spinus cucullatus*), Cristofué (*Pitangus sulphuratus*), Paraulata llanera (*Mimus gilvus*) y Zorzal patagónico (*Turdus falcklandii*).
+  - *Cantoras clásicas:* Ruiseñor común, Mirlo común, Canario doméstico y Chochín / Ratona.
+  - *Acuáticas:* Ánade real (Pato) y Ganso común.
+- **Modo educativo y divulgación:** Ficha ornitológica y bioacústica por especie, guía visual para interpretar el espectrograma y **Laboratorio Guiado** con 4 experimentos A/B de 1 clic sobre siringe, pico, tráquea y sacos aéreos/vibrato.
 - **Selección anatómica múltiple:** Haz clic sobre *Pico*, *Cabeza (Vibrato)*, *Garganta*, *Tráquea*, *Siringe (Dual)* y *Sacos Aéreos* para ajustar sus parámetros en tiempo real.
 - **Teclado Vocal (Canto por Nota):** Piano interactivo de 17 teclas con soporte para ratón, glissando táctil en móviles, teclado físico (`A–L / Ñ`, sostenidos `W E T Y U O P`, octava `Z / X`) y grabador de melodías.
 - **Espectrograma Logarítmico / Lineal y exportación `.wav`:** Visualiza armónicos y formantes en vivo y descarga grabaciones de tus cantos en formato `.wav`.

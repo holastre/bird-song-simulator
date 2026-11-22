@@ -311,5 +311,87 @@ export const SPECIES_VISUALS = {
       throatBib: false,
       neckCollar: false
     }
+  },
+
+  turpial: {
+    label: 'Turpial venezolano · Icterus icterus',
+    habitat: 'forest',
+    tracheaPath: 'M 248 158 Q 264 184 274 208',
+    bodyGrad: ['#fb923c', '#f97316', '#c2410c'],
+    bellyGrad: ['#fdba74', '#f97316'],
+    wingGrad: ['#1e2228', '#0d0f12'],
+    tailColors: ['#14171c', '#1e2228'],
+    legsColor: '#374151',
+    beak: {
+      // Long, sharp conical icterid bill
+      upperPath: 'M 218 102 L 140 115 L 214 118 Z',
+      lowerPath: 'M 214 118 L 145 119 L 218 127 Z',
+      upperFill: '#2b303a',
+      lowerFill: '#475569',
+      stroke: '#0f172a'
+    },
+    bodyPath:
+      'M 214 128 C 199 98, 224 62, 265 62 C 302 62, 328 88, 334 120 C 370 156, 430 202, 448 266 C 432 306, 386 332, 324 332 C 258 332, 214 286, 209 224 C 207 185, 211 154, 214 128 Z',
+    bellyPath:
+      'M 216 156 C 204 204, 212 276, 268 314 C 308 334, 356 324, 380 302 C 332 292, 276 246, 255 178 Z',
+    wingPath:
+      'M 286 167 C 348 160, 418 201, 450 272 C 412 278, 346 260, 295 222 C 275 204, 273 179, 286 167 Z',
+    tail1Path: 'M 412 280 L 574 334 L 560 354 L 396 305 Z',
+    tail2Path: 'M 420 272 L 588 314 L 578 334 L 406 292 Z',
+    features: {
+      eyeRing: true,
+      eyeRingStroke: '#38bdf8',
+      irisColor: '#facc15',
+      eyeBrow: false,
+      headCap: true,
+      headCapFill: '#111318',
+      eyeMask: false,
+      throatBib: true,
+      throatBibFill: '#111318',
+      wingBars: true,
+      wingBarsStroke: '#f8fafc',
+      tailTips: false,
+      neckCollar: false
+    }
+  },
+
+  cardenalito: {
+    label: 'Cardenalito · Spinus cucullatus',
+    habitat: 'forest',
+    tracheaPath: 'M 249 158 L 273 206',
+    bodyGrad: ['#ef4444', '#dc2626', '#991b1b'],
+    bellyGrad: ['#f87171', '#dc2626'],
+    wingGrad: ['#1c2026', '#0d0f12'],
+    tailColors: ['#111418', '#1d2128'],
+    legsColor: '#4b5563',
+    beak: {
+      // Compact, sharp conical finch bill
+      upperPath: 'M 218 103 L 170 115 L 214 119 Z',
+      lowerPath: 'M 214 119 L 174 121 L 218 128 Z',
+      upperFill: '#374151',
+      lowerFill: '#1f2937',
+      stroke: '#111827'
+    },
+    bodyPath:
+      'M 215 130 C 202 100, 226 67, 263 67 C 296 67, 320 92, 324 122 C 356 154, 412 198, 430 260 C 416 298, 376 324, 322 324 C 262 324, 218 282, 212 224 C 210 186, 213 156, 215 130 Z',
+    bellyPath:
+      'M 218 160 C 208 202, 215 270, 268 306 C 306 325, 348 316, 370 296 C 325 286, 275 242, 255 180 Z',
+    wingPath:
+      'M 284 170 C 340 165, 404 202, 434 266 C 398 272, 338 256, 292 220 C 274 204, 272 182, 284 170 Z',
+    tail1Path: 'M 402 276 L 548 326 L 536 344 L 388 300 Z',
+    tail2Path: 'M 410 268 L 560 308 L 550 326 L 398 288 Z',
+    features: {
+      eyeRing: false,
+      eyeBrow: false,
+      headCap: true,
+      headCapFill: '#121418',
+      eyeMask: false,
+      throatBib: true,
+      throatBibFill: '#121418',
+      wingBars: true,
+      wingBarsStroke: '#ef4444',
+      tailTips: false,
+      neckCollar: false
+    }
   }
 };

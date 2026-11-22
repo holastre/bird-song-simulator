@@ -1,5 +1,6 @@
 import { BirdAudioEngine, SPECIES_PRESETS } from './audioEngine.js';
 import { SPECIES_VISUALS } from './speciesVisuals.js';
+import { SPECIES_EDUCATION, SPECTROGRAM_GUIDE, ANATOMY_EXPERIMENTS } from './speciesEducation.js';
 
 const PART_METADATA = {
   syrinx: {
@@ -82,6 +83,12 @@ const specAxis = document.getElementById('specAxis');
 const waveCanvas = document.getElementById('waveformCanvas');
 const waveCtx = waveCanvas.getContext('2d');
 
+const speciesEduCard = document.getElementById('speciesEduCard');
+const specGuideGrid = document.getElementById('specGuideGrid');
+const experimentsGrid = document.getElementById('experimentsGrid');
+const experimentFeedback = document.getElementById('experimentFeedback');
+const resetExperimentBtn = document.getElementById('resetExperimentBtn');
+
 // SVG animated elements
 const birdActorGroup = document.getElementById('birdActorGroup');
 const birdTailGroup = document.getElementById('birdTailGroup');
@@ -161,6 +168,7 @@ function applySpeciesVisuals(speciesKey) {
   speciesSvgEls.beakLowerPath.setAttribute('stroke', v.beak.stroke);
 
   speciesSvgEls.eyeRing.setAttribute('opacity', v.features.eyeRing ? '1' : '0');
+  speciesSvgEls.eyeRing.setAttribute('stroke', v.features.eyeRingStroke || '#f59e0b');
   speciesSvgEls.eyeBrow.setAttribute('opacity', v.features.eyeBrow ? '0.96' : '0');
   speciesSvgEls.eyeBrow.setAttribute('stroke', v.features.eyeBrowStroke || '#e9d8c4');
   speciesSvgEls.eyeBrow.setAttribute('stroke-width', v.features.eyeBrowWidth || '3.2');
@@ -168,8 +176,10 @@ function applySpeciesVisuals(speciesKey) {
   speciesSvgEls.eyeMask.setAttribute('d', v.features.eyeMaskPath || DEFAULT_EYE_MASK_PATH);
   speciesSvgEls.eyeIris.setAttribute('fill', v.features.irisColor || '#11161b');
   speciesSvgEls.wingBars.setAttribute('opacity', v.features.wingBars ? '0.95' : '0');
+  speciesSvgEls.wingBars.setAttribute('stroke', v.features.wingBarsStroke || '#f1f5f9');
   speciesSvgEls.tailTips.setAttribute('opacity', v.features.tailTips ? '0.95' : '0');
   speciesSvgEls.throatBib.setAttribute('opacity', v.features.throatBib ? '0.96' : '0');
+  speciesSvgEls.throatBib.setAttribute('fill', v.features.throatBibFill || '#f8fafc');
   speciesSvgEls.headCap.setAttribute('opacity', v.features.headCap ? '0.94' : '0');
   if (v.features.headCapFill) {
     speciesSvgEls.headCap.setAttribute('fill', v.features.headCapFill);
@@ -343,19 +353,25 @@ speciesSelect.addEventListener('change', (e) => {
   clearPianoActiveClasses();
   engine.setSpecies(speciesKey);
   applySpeciesVisuals(speciesKey);
+  renderSpeciesEducation(speciesKey);
   setDefaultOctaveForSpecies(speciesKey);
   syncMasterSlidersFromEngine();
   renderSelectionUI();
+  resetExperimentsUI();
 });
 
-resetSpeciesBtn.addEventListener('click', () => {
+function restoreCurrentSpeciesPreset() {
   const speciesKey = speciesSelect.value;
   engine.setSpecies(speciesKey);
   setDefaultOctaveForSpecies(speciesKey);
   syncMasterSlidersFromEngine();
   renderSelectionUI();
   engine.updateLiveParams();
-});
+  resetExperimentsUI();
+}
+
+resetSpeciesBtn.addEventListener('click', restoreCurrentSpeciesPreset);
+resetExperimentBtn.addEventListener('click', restoreCurrentSpeciesPreset);
 
 ambienceBtn.addEventListener('click', () => {
   const next = !engine.ambienceEnabled;
@@ -538,11 +554,13 @@ const PIANO_LAYOUT = [
 const SPECIES_DEFAULT_OCTAVE = {
   goose: 3,
   duck: 4,
+  turpial: 6,
   blackbird: 6,
   thrush: 6,
   cristofue: 6,
   paraulata: 6,
   nightingale: 6,
+  cardenalito: 7,
   canary: 7,
   wren: 7
 };
@@ -787,8 +805,124 @@ window.addEventListener('blur', () => {
   clearPianoActiveClasses();
 });
 
+// Educational Panels: Species Bioacoustic Card, Spectrogram Guide & Guided Experiments
+const experimentPhase = new Map();
+const expButtonById = new Map();
+
+function renderSpeciesEducation(speciesKey) {
+  const edu = SPECIES_EDUCATION[speciesKey];
+  if (!edu) {
+    speciesEduCard.innerHTML = '';
+    return;
+  }
+  const consClass = edu.conservationAlert ? 'edu-tag danger' : 'edu-tag muted';
+  speciesEduCard.innerHTML = `
+    <div class="edu-card-top">
+      <h3>${edu.commonName}</h3>
+      <span class="edu-sci">${edu.scientificName}</span>
+    </div>
+    <div class="edu-meta-tags">
+      <span class="edu-tag">${edu.region}</span>
+      <span class="edu-tag">${edu.freqRange}</span>
+      <span class="edu-tag muted">${edu.habitatLabel}</span>
+      <span class="${consClass}">${edu.conservation}</span>
+    </div>
+    <p class="edu-bio-text"><strong>Bioacústica:</strong> ${edu.bioacoustics} <em>(${edu.songRole}).</em></p>
+    <p class="edu-funfact">💡 ${edu.funFact}</p>
+  `;
+}
+
+function renderSpectrogramGuide() {
+  specGuideGrid.innerHTML = SPECTROGRAM_GUIDE.map(
+    (item) => `
+      <div class="spec-guide-item">
+        <div class="spec-swatch ${item.swatchClass}" aria-hidden="true"></div>
+        <div class="spec-guide-text">
+          <strong>${item.title}</strong>
+          <span>${item.desc}</span>
+        </div>
+      </div>
+    `
+  ).join('');
+}
+
+function resetExperimentsUI() {
+  experimentPhase.clear();
+  ANATOMY_EXPERIMENTS.forEach((exp) => {
+    const btn = expButtonById.get(exp.id);
+    if (!btn) return;
+    btn.classList.remove('active-exp');
+    btn.querySelector('.exp-btn-phase').textContent = 'Probar A vs. B';
+  });
+  experimentFeedback.innerHTML =
+    'Elige un experimento para comparar paso <strong>A vs. B</strong> directamente sobre la anatomía del ave activa.';
+}
+
+function runAnatomyExperiment(exp) {
+  const prevPhase = experimentPhase.get(exp.id);
+  const nextPhase = prevPhase === 'A' ? 'B' : 'A';
+  experimentPhase.set(exp.id, nextPhase);
+
+  const step = nextPhase === 'A' ? exp.phaseA : exp.phaseB;
+
+  // Select the anatomical parts targeted by this experiment
+  selectedParts.clear();
+  exp.parts.forEach((p) => selectedParts.add(p));
+
+  // Apply phase parameter overrides onto current engine params
+  Object.entries(step.params).forEach(([partKey, values]) => {
+    Object.assign(engine.params[partKey], values);
+  });
+
+  syncMasterSlidersFromEngine();
+  renderSelectionUI();
+  engine.updateLiveParams();
+
+  // Update experiment button states
+  expButtonById.forEach((btn, id) => {
+    btn.classList.toggle('active-exp', id === exp.id);
+  });
+  const activeBtn = expButtonById.get(exp.id);
+  if (activeBtn) {
+    activeBtn.querySelector('.exp-btn-phase').textContent = step.label;
+  }
+
+  experimentFeedback.innerHTML = `<strong>${exp.title} — ${step.label}:</strong> ${step.explanation}`;
+
+  // Trigger audio demonstration (waterfowl keep their natural nasal call)
+  const isWaterfowl = engine.speciesKey === 'duck' || engine.speciesKey === 'goose';
+  if (exp.motif && !isWaterfowl) {
+    engine.triggerMotif(exp.motif);
+  } else {
+    engine.triggerSinglePhrase();
+  }
+}
+
+function buildExperimentsLab() {
+  experimentsGrid.innerHTML = '';
+  expButtonById.clear();
+
+  ANATOMY_EXPERIMENTS.forEach((exp) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'exp-btn';
+    btn.dataset.expId = exp.id;
+    btn.innerHTML = `
+      <span class="exp-btn-title">${exp.title}</span>
+      <span class="exp-btn-phase">Probar A vs. B</span>
+    `;
+    btn.addEventListener('click', () => runAnatomyExperiment(exp));
+    experimentsGrid.appendChild(btn);
+    expButtonById.set(exp.id, btn);
+  });
+}
+
 // Initialize UI
+engine.setSpecies(speciesSelect.value);
 applySpeciesVisuals(speciesSelect.value);
+renderSpeciesEducation(speciesSelect.value);
+renderSpectrogramGuide();
+buildExperimentsLab();
 setDefaultOctaveForSpecies(speciesSelect.value);
 updateSpecAxisLabels();
 buildPianoKeyboard();
