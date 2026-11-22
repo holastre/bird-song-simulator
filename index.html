@@ -63,6 +63,9 @@
         <button id="chirpBtn" class="btn btn-secondary" title="Emitir una sola frase o trino">
           ♪ Frase única
         </button>
+        <button id="quizModeBtn" class="btn btn-secondary" title="Jugar a identificar el ave por su canto y espectrograma">
+          🎯 Adivina el Ave
+        </button>
       </div>
     </header>
 
@@ -246,6 +249,9 @@
               <text class="part-label" x="436" y="346">Sacos Aéreos</text>
             </g>
 
+            <!-- Quiz Mystery Question Mark -->
+            <text id="quizMysteryMark" class="quiz-mystery-mark" x="285" y="218" text-anchor="middle" opacity="0">?</text>
+
             <!-- Species Badge -->
             <text id="speciesBadgeText" class="species-badge-svg" x="620" y="30" text-anchor="end">Ruiseñor común · Luscinia megarhynchos</text>
           </svg>
@@ -259,6 +265,27 @@
 
         <!-- Bioacoustic & Ornithological Species Card -->
         <div id="speciesEduCard" class="card edu-species-card" aria-live="polite"></div>
+
+        <!-- Guess the Bird Quiz Card -->
+        <div id="quizCard" class="card quiz-card" hidden aria-live="polite">
+          <div class="quiz-header">
+            <h3>🎯 Adivina el Ave</h3>
+            <div class="quiz-stats">
+              <span id="quizScoreBadge" class="badge-value">0 pts</span>
+              <span id="quizStreakBadge" class="badge-count">Racha: 0</span>
+              <span id="quizBestBadge" class="badge-subtle">Mejor: 0</span>
+            </div>
+          </div>
+          <div class="quiz-actions">
+            <button id="quizListenBtn" class="btn btn-primary btn-xs">🔊 Escuchar canto</button>
+            <button id="quizHintBtn" class="btn btn-xs">💡 Pista (0/2)</button>
+            <button id="quizNextBtn" class="btn btn-secondary btn-xs" hidden>Siguiente ave →</button>
+            <button id="quizExitBtn" class="btn btn-xs">Salir</button>
+          </div>
+          <div id="quizHintsBox" class="quiz-hints-box" hidden></div>
+          <div id="quizOptions" class="quiz-options"></div>
+          <div id="quizFeedback" class="quiz-feedback">Escucha el canto y observa el espectrograma para elegir el ave correcta.</div>
+        </div>
       </section>
 
       <!-- Right: Pitch, Multi-Part Controls & Spectrogram -->

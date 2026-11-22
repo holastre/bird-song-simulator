@@ -43,6 +43,8 @@ export const SPECIES_EDUCATION = {
     conservation: 'Preocupación menor (LC)',
     bioacoustics:
       'A diferencia de aves de silbido puro, sus membranas siríngeas generan armónicos marcados que le dan un timbre nasal penetrante en el llamado «¡Cris-to-fué!».',
+    bioClue:
+      'Sus membranas siríngeas generan armónicos marcados que le dan un timbre nasal penetrante en un llamado rítmico de tres sílabas.',
     funFact:
       'Su nombre popular en Venezuela proviene directamente de la onomatopeya de su canto de tres sílabas; en otros países se le conoce como Bienteveo o Bichofué.'
   },
@@ -134,6 +136,8 @@ export const SPECIES_EDUCATION = {
     conservation: 'Preocupación menor (LC)',
     bioacoustics:
       'A diferencia de las aves cantoras, genera pulsos ricos en armónicos filtrados por formantes nasales en la tráquea y el pico ancho y plano, creando el timbre de «cuac».',
+    bioClue:
+      'Genera pulsos ricos en armónicos filtrados por formantes nasales en la tráquea y un pico ancho y plano.',
     funFact:
       'Solo las hembras emiten el clásico «cuac» resonante en serie descendente; los machos producen un llamado mucho más suave y rasposo.'
   },
@@ -147,6 +151,8 @@ export const SPECIES_EDUCATION = {
     conservation: 'Preocupación menor (LC)',
     bioacoustics:
       'Su tráquea larga actúa como un tubo resonador grave que enfatiza armónicos bajos y un formante nasal profundo en el trompeteo bi-silábico «ka-honk».',
+    bioClue:
+      'Su tráquea larga actúa como un tubo resonador grave que enfatiza armónicos bajos y un formante nasal profundo.',
     funFact:
       'Durante la migración en «V», las llamadas nasales graves permiten mantener la coordinación de la bandada incluso entre niebla o de noche.'
   }

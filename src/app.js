@@ -1,6 +1,7 @@
 import { BirdAudioEngine, SPECIES_PRESETS } from './audioEngine.js';
 import { SPECIES_VISUALS } from './speciesVisuals.js';
 import { SPECIES_EDUCATION, SPECTROGRAM_GUIDE, ANATOMY_EXPERIMENTS } from './speciesEducation.js';
+import { BirdQuizGame } from './quiz.js';
 
 const PART_METADATA = {
   syrinx: {
@@ -88,6 +89,23 @@ const specGuideGrid = document.getElementById('specGuideGrid');
 const experimentsGrid = document.getElementById('experimentsGrid');
 const experimentFeedback = document.getElementById('experimentFeedback');
 const resetExperimentBtn = document.getElementById('resetExperimentBtn');
+
+const birdSvg = document.getElementById('birdSvg');
+const quizModeBtn = document.getElementById('quizModeBtn');
+const quizCard = document.getElementById('quizCard');
+const quizScoreBadge = document.getElementById('quizScoreBadge');
+const quizStreakBadge = document.getElementById('quizStreakBadge');
+const quizBestBadge = document.getElementById('quizBestBadge');
+const quizListenBtn = document.getElementById('quizListenBtn');
+const quizHintBtn = document.getElementById('quizHintBtn');
+const quizNextBtn = document.getElementById('quizNextBtn');
+const quizExitBtn = document.getElementById('quizExitBtn');
+const quizHintsBox = document.getElementById('quizHintsBox');
+const quizOptions = document.getElementById('quizOptions');
+const quizFeedback = document.getElementById('quizFeedback');
+
+const quiz = new BirdQuizGame();
+const ALL_SPECIES_KEYS = Object.keys(SPECIES_PRESETS);
 
 // SVG animated elements
 const birdActorGroup = document.getElementById('birdActorGroup');
@@ -202,10 +220,18 @@ function updateAmbienceBtnLabel(habitat) {
 }
 
 engine.onPhraseChange = (label) => {
+  if (quiz.active && !quiz.roundResolved && label !== 'En espera') {
+    activePhraseLabel.textContent = 'Canto misterioso (escucha y observa)';
+    return;
+  }
   activePhraseLabel.textContent = label;
 };
 
 function updatePitchUI() {
+  if (quiz.active && !quiz.roundResolved) {
+    pitchReadout.textContent = 'Modo Juego';
+    return;
+  }
   const effective = Math.round(engine.getEffectiveBaseFreq());
   const st = engine.params.pitchSemitones;
   const sign = st > 0 ? '+' : '';
@@ -916,6 +942,151 @@ function buildExperimentsLab() {
     expButtonById.set(exp.id, btn);
   });
 }
+
+// Guess the Bird Quiz Mode
+function updateQuizStatsUI() {
+  quizScoreBadge.textContent = `${quiz.score} pts`;
+  quizStreakBadge.textContent = `Racha: ${quiz.streak}`;
+  quizBestBadge.textContent = `Mejor: ${quiz.bestStreak}`;
+}
+
+function startNewQuizRound() {
+  if (engine.isPlaying) {
+    engine.stopSinging();
+    playBtn.classList.remove('playing');
+    playBtn.innerHTML = '<span class="icon-play">▶</span> Cantar';
+  }
+  engine.stopAllNotes();
+  clearPianoActiveClasses();
+
+  const round = quiz.startRound(ALL_SPECIES_KEYS);
+  engine.setSpecies(round.targetKey);
+  applySpeciesVisuals(round.targetKey);
+  birdSvg.classList.add('quiz-hidden');
+
+  speciesEduCard.hidden = true;
+  quizCard.hidden = false;
+  quizHintsBox.hidden = true;
+  quizHintsBox.innerHTML = '';
+  quizHintBtn.textContent = '💡 Pista (0/2)';
+  quizHintBtn.disabled = false;
+  quizNextBtn.hidden = true;
+
+  quizFeedback.className = 'quiz-feedback';
+  quizFeedback.textContent = 'Escucha el canto y observa el espectrograma para elegir el ave correcta.';
+
+  quizOptions.innerHTML = '';
+  round.options.forEach((key) => {
+    const edu = SPECIES_EDUCATION[key];
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'quiz-opt';
+    btn.dataset.species = key;
+    btn.textContent = edu ? edu.commonName : SPECIES_PRESETS[key].name;
+    btn.addEventListener('click', () => handleQuizAnswer(key));
+    quizOptions.appendChild(btn);
+  });
+
+  updatePitchUI();
+  updateQuizStatsUI();
+  engine.triggerSinglePhrase();
+}
+
+function handleQuizAnswer(chosenKey) {
+  const res = quiz.submitAnswer(chosenKey);
+  if (!res) return;
+
+  quizOptions.querySelectorAll('.quiz-opt').forEach((btn) => {
+    btn.disabled = true;
+    const key = btn.dataset.species;
+    if (key === res.targetKey) {
+      btn.classList.add('correct');
+    } else if (key === chosenKey && !res.correct) {
+      btn.classList.add('wrong');
+    }
+  });
+
+  // Reveal the hidden bird & its educational card
+  birdSvg.classList.remove('quiz-hidden');
+  speciesSelect.value = res.targetKey;
+  setDefaultOctaveForSpecies(res.targetKey);
+  syncMasterSlidersFromEngine();
+  renderSelectionUI();
+  renderSpeciesEducation(res.targetKey);
+  speciesEduCard.hidden = false;
+
+  const targetName = SPECIES_EDUCATION[res.targetKey]?.commonName || SPECIES_PRESETS[res.targetKey]?.name;
+  if (res.correct) {
+    quizFeedback.className = 'quiz-feedback ok';
+    quizFeedback.textContent = `¡Correcto! Es ${targetName} (+${res.pointsEarned} pts).`;
+  } else {
+    quizFeedback.className = 'quiz-feedback err';
+    quizFeedback.textContent = `Casi: el canto correspondía a ${targetName}.`;
+  }
+
+  quizHintBtn.disabled = true;
+  quizNextBtn.hidden = false;
+  updateQuizStatsUI();
+}
+
+function enterQuizMode() {
+  quiz.active = true;
+  quizModeBtn.classList.add('active-toggle');
+  speciesSelect.disabled = true;
+  resetExperimentsUI();
+  startNewQuizRound();
+}
+
+function exitQuizMode() {
+  quiz.active = false;
+  quiz.roundResolved = true;
+  quizModeBtn.classList.remove('active-toggle');
+  birdSvg.classList.remove('quiz-hidden');
+  quizCard.hidden = true;
+  speciesEduCard.hidden = false;
+  speciesSelect.disabled = false;
+
+  const currentKey = speciesSelect.value;
+  engine.setSpecies(currentKey);
+  applySpeciesVisuals(currentKey);
+  renderSpeciesEducation(currentKey);
+  setDefaultOctaveForSpecies(currentKey);
+  syncMasterSlidersFromEngine();
+  renderSelectionUI();
+  if (!engine.isPlaying && engine.activeNotes.size === 0) {
+    activePhraseLabel.textContent = 'En espera';
+  }
+}
+
+quizModeBtn.addEventListener('click', () => {
+  if (quiz.active) exitQuizMode();
+  else enterQuizMode();
+});
+
+quizListenBtn.addEventListener('click', () => {
+  engine.triggerSinglePhrase();
+});
+
+quizHintBtn.addEventListener('click', () => {
+  const hintText = quiz.revealNextHint(SPECIES_EDUCATION);
+  if (!hintText) return;
+  quizHintsBox.hidden = false;
+  const line = document.createElement('div');
+  line.textContent = hintText;
+  quizHintsBox.appendChild(line);
+  quizHintBtn.textContent = `💡 Pista (${quiz.hintsUsed}/2)`;
+  if (quiz.hintsUsed >= 2) {
+    quizHintBtn.disabled = true;
+  }
+});
+
+quizNextBtn.addEventListener('click', () => {
+  startNewQuizRound();
+});
+
+quizExitBtn.addEventListener('click', () => {
+  exitQuizMode();
+});
 
 // Initialize UI
 engine.setSpecies(speciesSelect.value);

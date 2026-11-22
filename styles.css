@@ -18,6 +18,10 @@
   padding: 0;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
   background: radial-gradient(circle at 20% 10%, #132230 0%, var(--bg) 60%);
@@ -512,7 +516,8 @@ canvas {
 .spec-axis {
   position: absolute;
   inset: 0 auto 0 0;
-  width: 48px;
+  width: auto;
+  white-space: nowrap;
   pointer-events: none;
   display: flex;
   flex-direction: column;
@@ -892,6 +897,139 @@ canvas {
   }
 }
 
+/* Guess the Bird Quiz Mode */
+#birdSvg.quiz-hidden #birdActorGroup,
+#birdSvg.quiz-hidden #beakUpper,
+#birdSvg.quiz-hidden #beakLower {
+  filter: brightness(0.07) saturate(0);
+}
+
+#birdSvg.quiz-hidden #speciesBadgeText {
+  opacity: 0;
+}
+
+#birdSvg.quiz-hidden .bird-part .part-overlay,
+#birdSvg.quiz-hidden .bird-part .leader-line,
+#birdSvg.quiz-hidden .bird-part .part-label {
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+#birdSvg.quiz-hidden #quizMysteryMark {
+  opacity: 0.92;
+}
+
+.quiz-mystery-mark {
+  fill: var(--accent);
+  font-size: 74px;
+  font-weight: 800;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  filter: url(#partGlow);
+}
+
+.quiz-card {
+  gap: 10px;
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.quiz-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.quiz-header h3 {
+  font-size: 0.94rem;
+  font-weight: 650;
+  color: #7dd3fc;
+}
+
+.quiz-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.quiz-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.quiz-hints-box {
+  background: rgba(251, 191, 36, 0.08);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  border-radius: 7px;
+  padding: 7px 10px;
+  font-size: 0.77rem;
+  color: #fde68a;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.quiz-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.quiz-opt {
+  background: rgba(11, 17, 23, 0.75);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  padding: 9px 10px;
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 550;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.quiz-opt:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.quiz-opt:disabled {
+  cursor: default;
+}
+
+.quiz-opt.correct {
+  background: rgba(52, 211, 153, 0.18);
+  border-color: var(--accent-green);
+  color: #a7f3d0;
+}
+
+.quiz-opt.wrong {
+  background: rgba(251, 113, 133, 0.18);
+  border-color: var(--accent-2);
+  color: #fecdd3;
+}
+
+.quiz-feedback {
+  font-size: 0.8rem;
+  color: var(--muted);
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(11, 17, 23, 0.5);
+}
+
+.quiz-feedback.ok {
+  color: #a7f3d0;
+  border-left: 3px solid var(--accent-green);
+}
+
+.quiz-feedback.err {
+  color: #fecdd3;
+  border-left: 3px solid var(--accent-2);
+}
+
 /* Mobile & Touch Optimization */
 @media (max-width: 640px) {
   .app-shell {
@@ -1001,5 +1139,9 @@ canvas {
 
   .exp-btn {
     padding: 8px 9px;
+  }
+
+  .quiz-options {
+    grid-template-columns: 1fr;
   }
 }
