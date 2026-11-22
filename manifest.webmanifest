@@ -4,8 +4,8 @@
   "description": "Simulador realista de siringe dual, tracto vocal por especie y teclado musical.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#0b1117",
-  "theme_color": "#0b1117",
+  "background_color": "#f6f2e9",
+  "theme_color": "#f6f2e9",
   "icons": [
     {
       "src": "icon.svg",

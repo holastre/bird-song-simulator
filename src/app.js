@@ -231,6 +231,10 @@ function applySpeciesVisuals(speciesKey) {
 }
 
 function updateAmbienceBtnLabel(habitat) {
+  if (quiz.active && !quiz.roundResolved) {
+    ambienceBtn.textContent = engine.ambienceEnabled ? '🎵 Ambiente: ON' : '🎵 Ambiente';
+    return;
+  }
   const icon = habitat === 'pond' ? '🌊 Laguna' : '🌿 Bosque';
   ambienceBtn.textContent = engine.ambienceEnabled ? `${icon}: ON` : icon;
 }
@@ -1049,6 +1053,7 @@ function handleQuizAnswer(chosenKey) {
   // Reveal the hidden bird & its educational card
   birdSvg.classList.remove('quiz-hidden');
   speciesSelect.value = res.targetKey;
+  updateAmbienceBtnLabel(SPECIES_VISUALS[res.targetKey]?.habitat || 'forest');
   syncSpeciesStripUI(res.targetKey);
   setDefaultOctaveForSpecies(res.targetKey);
   syncMasterSlidersFromEngine();
