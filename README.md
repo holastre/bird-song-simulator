@@ -4,7 +4,8 @@ Simulador web interactivo de canto de aves basado en **Web Audio API**, **SVG an
 
 ## Características
 
-- **Interfaz «Cuaderno de Campo Naturalista»:** Estética editorial de historia natural (pergamino claro con **Modo Nocturno** opcional), selector visual de especies con paleta de plumaje y filtros por región, osciloscopio de campo con paleta *Bosque-Oro* y pestañas ordenadas por módulo.
+- **Interfaz «Cuaderno de Campo Naturalista»:** Estética editorial de historia natural (pergamino claro con **Modo Nocturno** opcional), selector visual de especies con paleta de plumaje, filtros por región con auto-centrado, **4 escenarios SVG por hábitat** (*bosque*, *laguna y costa*, *caverna nocturna* y *flor en vuelo*), osciloscopio de campo *Bosque-Oro* y pestañas ordenadas por módulo.
+- **Modo Cámara Lenta Bioacústica (`0.5×`):** Ralentiza sílabas, trinos, vibrato, clicks del Guácharo y coros al 50 % para observar con claridad las micro-estructuras en el espectrograma.
 - **20 especies agrupadas por región con síntesis y anatomía propia:**
   - *Venezuela y Sudamérica:* Turpial venezolano (*Icterus icterus*), Cardenalito (*Spinus cucullatus*), Cristofué (*Pitangus sulphuratus*), Paraulata llanera (*Mimus gilvus*), Azulejo de jardín (*Thraupis episcopus*), Pájaro campanero (*Procnias averano* con campanada metálica), Guacamaya azul-amarilla (*Ara ararauna*), Guácharo (*Steatornis caripensis* con clicks de ecolocalización audibles) y Zorzal patagónico (*Turdus falcklandii*).
   - *Clásicos del Mundo y Cantoras:* Ruiseñor común, Mirlo común, Canario doméstico, Chochín / Ratona, Cuco europeo (*Cuculus canorus*) y Cuervo común (*Corvus corax*).

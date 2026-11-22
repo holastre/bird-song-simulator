@@ -261,6 +261,7 @@ export class BirdAudioEngine {
     this.noiseBuffer = null;
     this.softClipCurve = null;
     this.currentPan = 0;
+    this.playbackSpeed = 1;
 
     this.isPlaying = false;
     this.loopTimer = null;
@@ -427,6 +428,10 @@ export class BirdAudioEngine {
     }
   }
 
+  setPlaybackSpeed(speed) {
+    this.playbackSpeed = Math.max(0.25, Math.min(1, Number(speed) || 1));
+  }
+
   getEffectiveBaseFreq() {
     const semitoneRatio = Math.pow(2, this.params.pitchSemitones / 12);
     return Math.max(120, Math.min(8500, this.params.baseFreq * semitoneRatio));
@@ -472,7 +477,7 @@ export class BirdAudioEngine {
   _scheduleNextPhrase() {
     if (!this.isPlaying) return;
     const phraseDuration = this._playRandomPhrase();
-    const tempo = this.params.airsacs.tempo;
+    const tempo = this.params.airsacs.tempo * this.playbackSpeed;
     const pauseSec = (0.35 + Math.random() * 0.85) / Math.sqrt(tempo);
     this.loopTimer = setTimeout(() => {
       this._scheduleNextPhrase();
@@ -487,7 +492,7 @@ export class BirdAudioEngine {
 
   _playPhraseByType(type) {
     const now = this.ctx.currentTime + 0.03;
-    const tempo = this.params.airsacs.tempo;
+    const tempo = this.params.airsacs.tempo * this.playbackSpeed;
 
     const handlers = {
       whistle: ['Silbido melódico', () => this._synthWhistlePhrase(now, tempo)],
@@ -736,7 +741,7 @@ export class BirdAudioEngine {
     if (head.vibratoDepth > 0.02) {
       const vibOsc = this.ctx.createOscillator();
       const vibGain = this.ctx.createGain();
-      vibOsc.frequency.setValueAtTime(head.vibratoRate, startTime);
+      vibOsc.frequency.setValueAtTime(head.vibratoRate * this.playbackSpeed, startTime);
       const vibTarget = startFreq * 0.042 * head.vibratoDepth;
       vibGain.gain.setValueAtTime(0.0001, startTime);
       vibGain.gain.linearRampToValueAtTime(vibTarget, startTime + Math.min(0.06, safeDur * 0.35));
@@ -877,7 +882,7 @@ export class BirdAudioEngine {
     const roughOsc = this.ctx.createOscillator();
     const roughGain = this.ctx.createGain();
     roughOsc.type = 'sine';
-    roughOsc.frequency.setValueAtTime(roughHz, startTime);
+    roughOsc.frequency.setValueAtTime(roughHz * this.playbackSpeed, startTime);
     const roughPeak = startFreq * 0.15 * (0.4 + syrinx.harmonicRichness);
     roughGain.gain.setValueAtTime(Math.max(0.0001, roughPeak * 0.9), startTime);
     roughGain.gain.linearRampToValueAtTime(Math.max(0.0001, roughPeak * 0.45), startTime + safeDur);
@@ -1346,7 +1351,7 @@ export class BirdAudioEngine {
       const dur = (i === 0 ? 0.44 : 0.32) / tempo;
       const f = base * (1 + (Math.random() - 0.5) * 0.02);
       // Sharp percussive transient + inharmonic bell synthesis
-      this._synthSyllable(t, 0.024, f * 1.45, f, {
+      this._synthSyllable(t, 0.024 / this.playbackSpeed, f * 1.45, f, {
         fmScale: 0.72,
         fmRatio: 1.414,
         dualRatio: 1.98,
@@ -1372,7 +1377,7 @@ export class BirdAudioEngine {
     let t = now;
 
     for (let i = 0; i < clickCount; i++) {
-      const clickDur = 0.018;
+      const clickDur = 0.018 / this.playbackSpeed;
       // Accelerate slightly in middle of echolocation burst
       const progress = i / Math.max(1, clickCount - 1);
       const gap = (0.085 - 0.042 * Math.sin(progress * Math.PI) + (Math.random() - 0.5) * 0.018) / tempo;
@@ -1405,7 +1410,7 @@ export class BirdAudioEngine {
       const fStart = this._clampFreq(base * (1.8 + Math.random() * 0.8));
       const fEnd = this._clampFreq(base * 0.72);
       osc.frequency.setValueAtTime(fStart, t);
-      osc.frequency.exponentialRampToValueAtTime(Math.max(40, fEnd), t + 0.014);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, fEnd), t + 0.014 / this.playbackSpeed);
       const oscGain = this.ctx.createGain();
       oscGain.gain.setValueAtTime(0.55, t);
       osc.connect(oscGain);
@@ -1420,7 +1425,7 @@ export class BirdAudioEngine {
       osc.stop(t + clickDur + 0.008);
 
       this.telemetry.pitchHz = fStart;
-      t += Math.max(0.028, gap);
+      t += Math.max(0.028 / this.playbackSpeed, gap);
     }
     return t - now;
   }
@@ -1433,7 +1438,7 @@ export class BirdAudioEngine {
     t += dur + 0.08 / tempo;
     // Follow guttural cave screech with 3 sonar clicks
     for (let i = 0; i < 3; i++) {
-      this._synthSyllable(t, 0.016, base * 2.1, base * 0.9, {
+      this._synthSyllable(t, 0.016 / this.playbackSpeed, base * 2.1, base * 0.9, {
         fmScale: 0.4,
         dualRatio: 1.5,
         shape: 'drop'
@@ -2015,7 +2020,7 @@ export class BirdAudioEngine {
           this.onChorusTrigger(spKey, this.telemetry.phraseLabel);
         }
 
-        const nextDelayMs = (dur + 0.9 + Math.random() * 1.6) * 1000;
+        const nextDelayMs = (dur + (0.9 + Math.random() * 1.6) / this.playbackSpeed) * 1000;
         scheduleBird(spKey, nextDelayMs, birdIdx);
       }, delayMs);
 

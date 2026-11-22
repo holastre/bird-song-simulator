@@ -85,6 +85,7 @@ const activePhraseLabel = document.getElementById('activePhraseLabel');
 const specCanvas = document.getElementById('spectrogramCanvas');
 const specCtx = specCanvas.getContext('2d');
 const specScaleBtn = document.getElementById('specScaleBtn');
+const slowMoBtn = document.getElementById('slowMoBtn');
 const specAxis = document.getElementById('specAxis');
 const waveCanvas = document.getElementById('waveformCanvas');
 const waveCtx = waveCanvas.getContext('2d');
@@ -168,6 +169,25 @@ const speciesSvgEls = {
   badgeText: document.getElementById('speciesBadgeText')
 };
 
+const habitatSceneEls = {
+  forest: document.getElementById('scene-forest'),
+  water: document.getElementById('scene-water'),
+  cave: document.getElementById('scene-cave'),
+  flower: document.getElementById('scene-flower')
+};
+
+function applyHabitatScene(speciesKey) {
+  const targetScene =
+    quiz.active && !quiz.roundResolved
+      ? 'forest'
+      : SPECIES_VISUALS[speciesKey]?.scene || 'forest';
+
+  Object.entries(habitatSceneEls).forEach(([name, el]) => {
+    if (!el) return;
+    el.setAttribute('opacity', name === targetScene ? '1' : '0');
+  });
+}
+
 let DEFAULT_EYE_MASK_PATH = null;
 
 function applySpeciesVisuals(speciesKey) {
@@ -223,6 +243,7 @@ function applySpeciesVisuals(speciesKey) {
     speciesSvgEls.tracheaTube.setAttribute('d', v.tracheaPath);
   }
   speciesSvgEls.badgeText.textContent = v.label;
+  applyHabitatScene(speciesKey);
 
   if (engine.ambienceEnabled) {
     engine.setAmbience(true, v.habitat || 'forest');
@@ -239,12 +260,19 @@ function updateAmbienceBtnLabel(habitat) {
   ambienceBtn.textContent = engine.ambienceEnabled ? `${icon}: ON` : icon;
 }
 
+function formatPhraseWithSpeed(label) {
+  if (label === 'En espera') {
+    return engine.playbackSpeed < 1 ? 'En espera (0.5×)' : 'En espera';
+  }
+  return engine.playbackSpeed < 1 ? `🐢 0.5× · ${label}` : label;
+}
+
 engine.onPhraseChange = (label) => {
   if (quiz.active && !quiz.roundResolved && label !== 'En espera') {
-    activePhraseLabel.textContent = 'Canto misterioso (escucha y observa)';
+    activePhraseLabel.textContent = formatPhraseWithSpeed('Canto misterioso (escucha y observa)');
     return;
   }
-  activePhraseLabel.textContent = label;
+  activePhraseLabel.textContent = formatPhraseWithSpeed(label);
 };
 
 function updatePitchUI() {
@@ -406,7 +434,8 @@ function selectSpecies(speciesKey) {
   syncMasterSlidersFromEngine();
   renderSelectionUI();
   resetExperimentsUI();
-  syncSpeciesStripUI(speciesKey);
+  ensureSpeciesVisibleInStrip(speciesKey);
+  syncSpeciesStripUI(speciesKey, { scroll: true });
 }
 
 speciesSelect.addEventListener('change', (e) => {
@@ -487,6 +516,26 @@ specScaleBtn.addEventListener('click', () => {
   useLogSpectrogram = !useLogSpectrogram;
   updateSpecAxisLabels();
 });
+
+if (slowMoBtn) {
+  slowMoBtn.addEventListener('click', () => {
+    const nextSpeed = engine.playbackSpeed < 1 ? 1 : 0.5;
+    engine.setPlaybackSpeed(nextSpeed);
+    const isSlow = nextSpeed < 1;
+    slowMoBtn.classList.toggle('active-slowmo', isSlow);
+    slowMoBtn.setAttribute('aria-pressed', isSlow ? 'true' : 'false');
+    slowMoBtn.textContent = isSlow ? '🐢 0.5×: ON' : '🐢 0.5×';
+
+    if (
+      !engine.isPlaying &&
+      !engine.isChorusPlaying &&
+      engine.activeNotes.size === 0 &&
+      !(quiz.active && !quiz.roundResolved)
+    ) {
+      activePhraseLabel.textContent = formatPhraseWithSpeed('En espera');
+    }
+  });
+}
 
 function colorMap(val) {
   // Editorial Forest-Gold field scope palette
@@ -807,6 +856,7 @@ playMelodyBtn.addEventListener('click', () => {
   playMelodyBtn.classList.add('active-toggle');
 
   let maxTime = 0;
+  const speed = engine.playbackSpeed || 1;
   recordedMelody.forEach((evt) => {
     maxTime = Math.max(maxTime, evt.time);
     const id = setTimeout(() => {
@@ -814,14 +864,14 @@ playMelodyBtn.addEventListener('click', () => {
       if (!def) return;
       if (evt.type === 'on') triggerPianoNote(def);
       else releasePianoNote(def);
-    }, evt.time);
+    }, evt.time / speed);
     melodyPlaybackTimers.push(id);
   });
 
   melodyPlaybackTimers.push(
     setTimeout(() => {
       stopMelodyPlayback();
-    }, maxTime + 150)
+    }, maxTime / speed + 150)
   );
 });
 
@@ -1053,8 +1103,10 @@ function handleQuizAnswer(chosenKey) {
   // Reveal the hidden bird & its educational card
   birdSvg.classList.remove('quiz-hidden');
   speciesSelect.value = res.targetKey;
+  applyHabitatScene(res.targetKey);
   updateAmbienceBtnLabel(SPECIES_VISUALS[res.targetKey]?.habitat || 'forest');
-  syncSpeciesStripUI(res.targetKey);
+  ensureSpeciesVisibleInStrip(res.targetKey);
+  syncSpeciesStripUI(res.targetKey, { scroll: true });
   setDefaultOctaveForSpecies(res.targetKey);
   syncMasterSlidersFromEngine();
   renderSelectionUI();
@@ -1107,10 +1159,10 @@ function exitQuizMode() {
   setDefaultOctaveForSpecies(currentKey);
   syncMasterSlidersFromEngine();
   renderSelectionUI();
-  syncSpeciesStripUI(currentKey);
+  syncSpeciesStripUI(currentKey, { scroll: false });
   setActiveTabUI('anatomy');
   if (!engine.isPlaying && engine.activeNotes.size === 0) {
-    activePhraseLabel.textContent = 'En espera';
+    activePhraseLabel.textContent = formatPhraseWithSpeed('En espera');
   }
 }
 
@@ -1155,7 +1207,7 @@ function stopEcosystemUI() {
   ecoBtnById.forEach((btn) => btn.classList.remove('active-eco'));
   ecoChipsByKey.forEach((chips) => chips.forEach((c) => c.classList.remove('singing-now')));
   if (!engine.isPlaying && engine.activeNotes.size === 0 && !quiz.active) {
-    activePhraseLabel.textContent = 'En espera';
+    activePhraseLabel.textContent = formatPhraseWithSpeed('En espera');
   }
 }
 
@@ -1178,7 +1230,7 @@ function startEcosystemScene(scene) {
 
 engine.onChorusTrigger = (spKey, phraseLabel) => {
   const name = SPECIES_EDUCATION[spKey]?.commonName || SPECIES_PRESETS[spKey]?.name || spKey;
-  activePhraseLabel.textContent = `Coro · ${name}`;
+  activePhraseLabel.textContent = formatPhraseWithSpeed(`Coro · ${name}`);
 
   const chips = ecoChipsByKey.get(spKey) || [];
   chips.forEach((chip) => chip.classList.add('singing-now'));
@@ -1321,13 +1373,34 @@ function renderSpeciesStrip() {
     speciesPillByKey.set(key, btn);
   });
 
-  syncSpeciesStripUI(speciesSelect.value);
+  syncSpeciesStripUI(speciesSelect.value, { scroll: false });
 }
 
-function syncSpeciesStripUI(activeKey) {
+function ensureSpeciesVisibleInStrip(speciesKey) {
+  if (
+    activeRegionFilter !== 'all' &&
+    !SPECIES_REGION_GROUPS[activeRegionFilter]?.has(speciesKey)
+  ) {
+    activeRegionFilter = 'all';
+    regionFilterBtns.forEach((b) => {
+      b.classList.toggle('active', b.dataset.region === 'all');
+    });
+    renderSpeciesStrip();
+  }
+}
+
+function syncSpeciesStripUI(activeKey, { scroll = true } = {}) {
   speciesPillByKey.forEach((btn, key) => {
     btn.classList.toggle('active', key === activeKey);
   });
+  if (scroll && speciesStripEl) {
+    const activeBtn = speciesPillByKey.get(activeKey);
+    if (activeBtn) {
+      const targetLeft =
+        activeBtn.offsetLeft - (speciesStripEl.clientWidth - activeBtn.clientWidth) / 2;
+      speciesStripEl.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+    }
+  }
 }
 
 function syncSpeciesStripDisabled(disabled) {

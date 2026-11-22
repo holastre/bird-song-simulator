@@ -168,6 +168,7 @@ export const SPECIES_VISUALS = {
   duck: {
     label: 'Ánade real (Pato) · Anas platyrhynchos',
     habitat: 'pond',
+    scene: 'water',
     tracheaPath: 'M 246 156 C 234 176, 286 186, 274 209',
     bodyGrad: ['#949ca3', '#6f777e', '#495057'],
     bellyGrad: ['#854531', '#5c2d1e'],
@@ -202,6 +203,7 @@ export const SPECIES_VISUALS = {
   goose: {
     label: 'Ganso común · Anser anser',
     habitat: 'pond',
+    scene: 'water',
     tracheaPath: 'M 245 154 C 224 174, 294 188, 274 210',
     bodyGrad: ['#8f8a82', '#6b665f', '#4a4640'],
     bellyGrad: ['#dcd6cc', '#b3aba0'],
@@ -442,6 +444,7 @@ export const SPECIES_VISUALS = {
   buho: {
     label: 'Búho cornudo · Bubo virginianus',
     habitat: 'forest',
+    scene: 'cave',
     tracheaPath: 'M 246 155 C 232 175, 286 186, 274 209',
     bodyGrad: ['#786350', '#544335', '#33281f'],
     bellyGrad: ['#dfd0be', '#a68e76'],
@@ -482,6 +485,7 @@ export const SPECIES_VISUALS = {
   colibri: {
     label: 'Colibrí esmeralda · Saucerottia tobaci',
     habitat: 'forest',
+    scene: 'flower',
     tracheaPath: 'M 250 159 L 271 203',
     bodyGrad: ['#10b981', '#059669', '#064e3b'],
     bellyGrad: ['#34d399', '#047857'],
@@ -596,6 +600,7 @@ export const SPECIES_VISUALS = {
   guacharo: {
     label: 'Guácharo · Steatornis caripensis',
     habitat: 'forest',
+    scene: 'cave',
     tracheaPath: 'M 248 158 Q 264 184 275 208',
     bodyGrad: ['#8b4513', '#6e351c', '#4a2110'],
     bellyGrad: ['#9a5233', '#6b361f'],
@@ -710,6 +715,7 @@ export const SPECIES_VISUALS = {
   gaviota: {
     label: 'Gaviota argéntea · Larus argentatus',
     habitat: 'pond',
+    scene: 'water',
     tracheaPath: 'M 247 156 C 234 176, 284 186, 274 208',
     bodyGrad: ['#f8fafc', '#cbd5e1', '#94a3b8'],
     bellyGrad: ['#ffffff', '#f1f5f9'],

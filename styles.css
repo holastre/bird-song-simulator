@@ -426,6 +426,108 @@ body {
   user-select: none;
 }
 
+/* Engraved Habitat Scenes */
+.habitat-scene {
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+}
+
+.scene-wood {
+  stroke: #6d523a;
+}
+
+.scene-wood-thin {
+  stroke: #6b5742;
+}
+
+.scene-leaf {
+  fill: rgba(45, 90, 60, 0.34);
+  stroke: #2d5a3c;
+}
+
+.scene-water-fill {
+  fill: rgba(56, 130, 148, 0.24);
+}
+
+.scene-water-line {
+  stroke: rgba(34, 96, 114, 0.58);
+}
+
+.scene-reed {
+  stroke: #496b45;
+}
+
+.scene-cattail {
+  fill: #6d4732;
+}
+
+.scene-rock-fill {
+  fill: rgba(88, 84, 74, 0.36);
+  stroke: #575248;
+}
+
+.scene-rock-arch {
+  fill: rgba(74, 70, 62, 0.28);
+}
+
+.scene-moon {
+  fill: #c26d3a;
+  opacity: 0.72;
+}
+
+.scene-petal {
+  fill: rgba(212, 92, 62, 0.85);
+  stroke: #8f3720;
+}
+
+.scene-petal-accent {
+  fill: rgba(245, 166, 91, 0.78);
+}
+
+.scene-stamen {
+  stroke: #92400e;
+}
+
+.scene-stamen-tip {
+  fill: #f59e0b;
+}
+
+[data-theme="night"] .scene-wood,
+[data-theme="night"] .scene-wood-thin {
+  stroke: #7a6049;
+}
+
+[data-theme="night"] .scene-leaf {
+  fill: rgba(85, 164, 110, 0.26);
+  stroke: #55a46e;
+}
+
+[data-theme="night"] .scene-water-fill {
+  fill: rgba(38, 108, 128, 0.28);
+}
+
+[data-theme="night"] .scene-water-line {
+  stroke: rgba(103, 212, 232, 0.45);
+}
+
+[data-theme="night"] .scene-reed {
+  stroke: #6ca166;
+}
+
+[data-theme="night"] .scene-rock-fill {
+  fill: rgba(62, 64, 58, 0.65);
+  stroke: #76746b;
+}
+
+[data-theme="night"] .scene-rock-arch {
+  fill: rgba(54, 56, 52, 0.55);
+}
+
+[data-theme="night"] .scene-moon {
+  fill: #fbbf24;
+  opacity: 0.85;
+}
+
 .bird-part {
   cursor: pointer;
   outline: none;
@@ -655,6 +757,13 @@ body {
   color: #d8eadf;
 }
 
+.scope-btn.active-slowmo {
+  background: rgba(194, 109, 58, 0.28);
+  border-color: #fbbf24;
+  color: #fde68a;
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.25);
+}
+
 .scope-phrase {
   font-family: var(--font-mono);
   font-size: 0.72rem;
@@ -675,6 +784,8 @@ body {
 
 .viz-actions {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
   gap: 8px;
 }
@@ -1133,7 +1244,8 @@ input[type="range"] {
 
 #birdSvg.quiz-hidden .bird-part .part-overlay,
 #birdSvg.quiz-hidden .bird-part .leader-line,
-#birdSvg.quiz-hidden .bird-part .part-label {
+#birdSvg.quiz-hidden .bird-part .part-label,
+#birdSvg.quiz-hidden #scene-forest {
   opacity: 0.16;
   pointer-events: none;
 }
