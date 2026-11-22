@@ -390,8 +390,9 @@ chirpBtn.addEventListener('click', () => {
   engine.triggerSinglePhrase();
 });
 
-speciesSelect.addEventListener('change', (e) => {
-  const speciesKey = e.target.value;
+function selectSpecies(speciesKey) {
+  if (!SPECIES_PRESETS[speciesKey]) return;
+  speciesSelect.value = speciesKey;
   engine.stopAllNotes();
   clearPianoActiveClasses();
   engine.setSpecies(speciesKey);
@@ -401,6 +402,11 @@ speciesSelect.addEventListener('change', (e) => {
   syncMasterSlidersFromEngine();
   renderSelectionUI();
   resetExperimentsUI();
+  syncSpeciesStripUI(speciesKey);
+}
+
+speciesSelect.addEventListener('change', (e) => {
+  selectSpecies(e.target.value);
 });
 
 function restoreCurrentSpeciesPreset() {
@@ -479,18 +485,18 @@ specScaleBtn.addEventListener('click', () => {
 });
 
 function colorMap(val) {
-  // val: 0..255 -> dark blue -> cyan -> amber -> white
-  if (val < 12) return 'rgb(8, 13, 18)';
+  // Editorial Forest-Gold field scope palette
+  if (val < 12) return 'rgb(8, 16, 12)';
   const t = val / 255;
-  if (t < 0.4) {
-    const k = t / 0.4;
-    return `rgb(${Math.round(8 + k * 14)}, ${Math.round(20 + k * 110)}, ${Math.round(40 + k * 170)})`;
-  } else if (t < 0.75) {
-    const k = (t - 0.4) / 0.35;
-    return `rgb(${Math.round(22 + k * 225)}, ${Math.round(130 + k * 80)}, ${Math.round(210 - k * 150)})`;
+  if (t < 0.42) {
+    const k = t / 0.42;
+    return `rgb(${Math.round(8 + k * 14)}, ${Math.round(28 + k * 135)}, ${Math.round(20 + k * 90)})`;
+  } else if (t < 0.78) {
+    const k = (t - 0.42) / 0.36;
+    return `rgb(${Math.round(22 + k * 218)}, ${Math.round(163 + k * 42)}, ${Math.round(110 - k * 65)})`;
   }
-  const k = (t - 0.75) / 0.25;
-  return `rgb(${Math.round(247 + k * 8)}, ${Math.round(210 + k * 45)}, ${Math.round(60 + k * 195)})`;
+  const k = (t - 0.78) / 0.22;
+  return `rgb(${Math.round(240 + k * 15)}, ${Math.round(205 + k * 42)}, ${Math.round(45 + k * 175)})`;
 }
 
 function renderLoop() {
@@ -542,10 +548,10 @@ function renderLoop() {
     // 2. Draw Waveform
     const ww = waveCanvas.width;
     const wh = waveCanvas.height;
-    waveCtx.fillStyle = '#080d12';
+    waveCtx.fillStyle = '#08100c';
     waveCtx.fillRect(0, 0, ww, wh);
     waveCtx.lineWidth = 1.6;
-    waveCtx.strokeStyle = '#38bdf8';
+    waveCtx.strokeStyle = '#34d399';
     waveCtx.beginPath();
     const slice = ww / timeData.length;
     for (let i = 0; i < timeData.length; i++) {
@@ -1043,6 +1049,7 @@ function handleQuizAnswer(chosenKey) {
   // Reveal the hidden bird & its educational card
   birdSvg.classList.remove('quiz-hidden');
   speciesSelect.value = res.targetKey;
+  syncSpeciesStripUI(res.targetKey);
   setDefaultOctaveForSpecies(res.targetKey);
   syncMasterSlidersFromEngine();
   renderSelectionUI();
@@ -1071,7 +1078,9 @@ function enterQuizMode() {
 
   quiz.active = true;
   quizModeBtn.classList.add('active-toggle');
+  setActiveTabUI('quiz');
   speciesSelect.disabled = true;
+  syncSpeciesStripDisabled(true);
   resetExperimentsUI();
   startNewQuizRound();
 }
@@ -1084,6 +1093,7 @@ function exitQuizMode() {
   quizCard.hidden = true;
   speciesEduCard.hidden = false;
   speciesSelect.disabled = false;
+  syncSpeciesStripDisabled(false);
 
   const currentKey = speciesSelect.value;
   engine.setSpecies(currentKey);
@@ -1092,6 +1102,8 @@ function exitQuizMode() {
   setDefaultOctaveForSpecies(currentKey);
   syncMasterSlidersFromEngine();
   renderSelectionUI();
+  syncSpeciesStripUI(currentKey);
+  setActiveTabUI('anatomy');
   if (!engine.isPlaying && engine.activeNotes.size === 0) {
     activePhraseLabel.textContent = 'En espera';
   }
@@ -1222,7 +1234,117 @@ urbanNoiseSlider.addEventListener('input', (e) => {
   engine.setUrbanNoise(val);
 });
 
+// Editorial Notebook UI: Tabs, Day/Night Theme Toggle & Visual Species Strip
+const THEME_META = document.querySelector('meta[name="theme-color"]');
+const themeToggleBtn = document.getElementById('themeToggleBtn');
+const speciesStripEl = document.getElementById('speciesStrip');
+const regionFilterBtns = document.querySelectorAll('#regionFilters .filter-pill');
+const tabButtons = document.querySelectorAll('.notebook-tabs .tab-btn');
+const tabPanels = document.querySelectorAll('[data-tab-panel]');
+const speciesPillByKey = new Map();
+
+const SPECIES_REGION_GROUPS = {
+  ve: new Set(['turpial', 'cardenalito', 'cristofue', 'paraulata', 'azulejo', 'campanero', 'guacamaya', 'guacharo', 'thrush']),
+  world: new Set(['nightingale', 'blackbird', 'canary', 'wren', 'cuco', 'cuervo']),
+  water: new Set(['duck', 'goose', 'gaviota']),
+  extreme: new Set(['buho', 'colibri'])
+};
+
+let activeRegionFilter = 'all';
+
+function setActiveTabUI(tabName) {
+  tabButtons.forEach((btn) => {
+    const isMatch = btn.dataset.tab === tabName;
+    btn.classList.toggle('active', isMatch);
+    btn.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+  });
+  tabPanels.forEach((panel) => {
+    panel.hidden = panel.dataset.tabPanel !== tabName;
+  });
+}
+
+tabButtons.forEach((btn) => {
+  if (btn.id === 'quizModeBtn') return;
+  btn.addEventListener('click', () => {
+    if (quiz.active) {
+      exitQuizMode();
+    }
+    setActiveTabUI(btn.dataset.tab);
+  });
+});
+
+if (themeToggleBtn) {
+  themeToggleBtn.addEventListener('click', () => {
+    const isNight = document.documentElement.dataset.theme === 'night';
+    if (isNight) {
+      delete document.documentElement.dataset.theme;
+      themeToggleBtn.textContent = '🌙 Modo Nocturno';
+      if (THEME_META) THEME_META.setAttribute('content', '#f6f2e9');
+    } else {
+      document.documentElement.dataset.theme = 'night';
+      themeToggleBtn.textContent = '☀️ Modo Día';
+      if (THEME_META) THEME_META.setAttribute('content', '#111613');
+    }
+  });
+}
+
+function renderSpeciesStrip() {
+  if (!speciesStripEl) return;
+  speciesStripEl.innerHTML = '';
+  speciesPillByKey.clear();
+
+  ALL_SPECIES_KEYS.forEach((key) => {
+    if (activeRegionFilter !== 'all' && !SPECIES_REGION_GROUPS[activeRegionFilter]?.has(key)) {
+      return;
+    }
+    const preset = SPECIES_PRESETS[key];
+    const vis = SPECIES_VISUALS[key];
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'species-pill';
+    btn.dataset.species = key;
+    btn.disabled = quiz.active;
+    const c1 = vis?.bodyGrad?.[0] || '#94a3b8';
+    const c2 = vis?.wingGrad?.[0] || '#475569';
+    btn.innerHTML = `
+      <span class="species-swatch" style="background: linear-gradient(135deg, ${c1} 50%, ${c2} 50%);"></span>
+      <span>${preset?.name || key}</span>
+      <span class="species-pill-hz">${preset?.baseFreq || ''} Hz</span>
+    `;
+    btn.addEventListener('click', () => selectSpecies(key));
+    speciesStripEl.appendChild(btn);
+    speciesPillByKey.set(key, btn);
+  });
+
+  syncSpeciesStripUI(speciesSelect.value);
+}
+
+function syncSpeciesStripUI(activeKey) {
+  speciesPillByKey.forEach((btn, key) => {
+    btn.classList.toggle('active', key === activeKey);
+  });
+}
+
+function syncSpeciesStripDisabled(disabled) {
+  speciesPillByKey.forEach((btn) => {
+    btn.disabled = disabled;
+  });
+  regionFilterBtns.forEach((b) => {
+    b.disabled = disabled;
+  });
+}
+
+regionFilterBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    activeRegionFilter = btn.dataset.region || 'all';
+    regionFilterBtns.forEach((b) => b.classList.toggle('active', b === btn));
+    renderSpeciesStrip();
+  });
+});
+
 // Initialize UI
+renderSpeciesStrip();
+setActiveTabUI('anatomy');
 engine.setSpecies(speciesSelect.value);
 applySpeciesVisuals(speciesSelect.value);
 renderSpeciesEducation(speciesSelect.value);

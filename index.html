@@ -3,29 +3,65 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b1117" />
+  <meta name="theme-color" content="#f6f2e9" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>Simulador Bioacústico de Canto de Ave</title>
+  <title>Cuaderno de Campo · Simulador Bioacústico de Canto Aviar</title>
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
   <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-dot"></span>
+  <div class="notebook-shell">
+    <!-- Top Archival Header -->
+    <header class="editorial-header">
+      <div class="brand-folio">
+        <span class="folio-crest" aria-hidden="true">❧</span>
         <div>
+          <span class="folio-kicker">Lámina Ornitológica Interactiva · 20 Especies</span>
           <h1>Simulador Bioacústico de Canto Aviar</h1>
-          <p class="subtitle">Modelo físico de siringe dual, tracto vocal y selección anatómica múltiple</p>
         </div>
       </div>
 
-      <div class="transport-bar">
+      <div class="field-actions">
+        <button id="playBtn" class="btn btn-primary">
+          <span class="icon-play">▶</span> Cantar
+        </button>
+        <button id="chirpBtn" class="btn btn-secondary" title="Emitir una sola frase o trino">
+          ♪ Frase única
+        </button>
+        <button id="ambienceBtn" class="btn btn-ghost" title="Activar sonido ambiental natural">
+          🌿 Bosque
+        </button>
+        <button id="recordWavBtn" class="btn btn-ghost" title="Grabar audio y descargar archivo .WAV">
+          ● Grabar WAV
+        </button>
+        <button id="resetSpeciesBtn" class="btn btn-xs btn-ghost" title="Restablecer parámetros originales de esta especie">
+          ↺ Restablecer
+        </button>
+        <button id="themeToggleBtn" class="btn btn-xs btn-ghost" type="button" title="Alternar entre cuaderno de día y modo nocturno">
+          🌙 Modo Nocturno
+        </button>
+      </div>
+    </header>
+
+    <!-- Visual Species Ribbon & Region Filters -->
+    <section class="species-catalog-bar" aria-label="Catálogo visual de especies">
+      <div class="catalog-top-row">
+        <div id="regionFilters" class="region-filters" role="group" aria-label="Filtrar especies por región">
+          <button type="button" class="filter-pill active" data-region="all">Todas (20)</button>
+          <button type="button" class="filter-pill" data-region="ve">🇻🇪 Venezuela</button>
+          <button type="button" class="filter-pill" data-region="world">🌍 Clásicos</button>
+          <button type="button" class="filter-pill" data-region="water">🌊 Costas</button>
+          <button type="button" class="filter-pill" data-region="extreme">🦉 Extremos</button>
+        </div>
+
         <div class="species-picker">
-          <label for="speciesSelect">Especie</label>
+          <label for="speciesSelect">Índice rápido</label>
           <select id="speciesSelect">
             <optgroup label="🇻🇪 Aves de Venezuela y Sudamérica">
               <option value="turpial">Turpial venezolano (Icterus icterus)</option>
@@ -57,240 +93,205 @@
             </optgroup>
           </select>
         </div>
-
-        <button id="resetSpeciesBtn" class="btn btn-xs" title="Restablecer parámetros originales de esta especie">
-          ↺ Restablecer
-        </button>
-
-        <button id="ambienceBtn" class="btn btn-secondary" title="Activar sonido ambiental natural">
-          🌿 Ambiente
-        </button>
-        <button id="recordWavBtn" class="btn btn-secondary" title="Grabar audio y descargar archivo .WAV">
-          ● Grabar WAV
-        </button>
-        <button id="playBtn" class="btn btn-primary">
-          <span class="icon-play">▶</span> Cantar
-        </button>
-        <button id="chirpBtn" class="btn btn-secondary" title="Emitir una sola frase o trino">
-          ♪ Frase única
-        </button>
-        <button id="quizModeBtn" class="btn btn-secondary" title="Jugar a identificar el ave por su canto y espectrograma">
-          🎯 Adivina el Ave
-        </button>
       </div>
-    </header>
 
-    <main class="workspace">
-      <!-- Left: Interactive Bird Anatomy -->
-      <section class="panel anatomy-panel">
-        <div class="panel-header">
-          <div>
-            <h2>Anatomía Vocal del Ave</h2>
-            <p class="hint">Haz clic para seleccionar o deseleccionar múltiples partes simultáneamente</p>
+      <div id="speciesStrip" class="species-strip" role="listbox" aria-label="Selector visual de aves"></div>
+    </section>
+
+    <!-- Main Field Notebook Two-Column Spread -->
+    <main class="notebook-spread">
+      <!-- Left Folio: Botanical / Anatomical Plate + Field Card / Quiz -->
+      <section class="folio-left">
+        <div class="plate-card">
+          <div class="plate-header">
+            <div>
+              <h2>Lámina Anatómica del Tracto Vocal</h2>
+              <p class="hint">Haz clic en pico, cabeza, garganta, tráquea, siringe o sacos aéreos</p>
+            </div>
+            <div class="selection-actions">
+              <button id="selectAllBtn" class="btn btn-xs btn-ghost">Seleccionar todas</button>
+              <button id="clearSelBtn" class="btn btn-xs btn-ghost">Limpiar</button>
+            </div>
           </div>
-          <div class="selection-actions">
-            <button id="selectAllBtn" class="btn btn-xs">Seleccionar todas</button>
-            <button id="clearSelBtn" class="btn btn-xs">Limpiar</button>
-          </div>
-        </div>
 
-        <div class="bird-stage">
-          <svg id="birdSvg" viewBox="0 0 640 460" xmlns="http://www.w3.org/2000/svg" aria-label="Anatomía interactiva del ave">
-            <defs>
-              <radialGradient id="bgGlow" cx="50%" cy="48%" r="50%">
-                <stop offset="0%" stop-color="#1e3a4c" stop-opacity="0.55" />
-                <stop offset="100%" stop-color="#0b131b" stop-opacity="0" />
-              </radialGradient>
-              <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop id="bodyStop0" offset="0%" stop-color="#4e6170" />
-                <stop id="bodyStop1" offset="55%" stop-color="#354450" />
-                <stop id="bodyStop2" offset="100%" stop-color="#222d36" />
-              </linearGradient>
-              <linearGradient id="bellyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop id="bellyStop0" offset="0%" stop-color="#d5bfa4" />
-                <stop id="bellyStop1" offset="100%" stop-color="#9e876f" />
-              </linearGradient>
-              <linearGradient id="wingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop id="wingStop0" offset="0%" stop-color="#6b4e3d" />
-                <stop id="wingStop1" offset="100%" stop-color="#3a2920" />
-              </linearGradient>
-              <filter id="partGlow" x="-30%" y="-30%" width="160%" height="160%">
-                <feGaussianBlur stdDeviation="5" result="blur" />
-                <feMerge>
-                  <feMergeNode in="blur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
-            </defs>
+          <div class="bird-stage plate-frame">
+            <svg id="birdSvg" viewBox="0 0 640 460" xmlns="http://www.w3.org/2000/svg" aria-label="Anatomía interactiva del ave">
+              <defs>
+                <radialGradient id="bgGlow" cx="48%" cy="46%" r="54%">
+                  <stop offset="0%" stop-color="#f4f6ea" stop-opacity="0.92" />
+                  <stop offset="100%" stop-color="#d8dfd0" stop-opacity="0.35" />
+                </radialGradient>
+                <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop id="bodyStop0" offset="0%" stop-color="#4e6170" />
+                  <stop id="bodyStop1" offset="55%" stop-color="#354450" />
+                  <stop id="bodyStop2" offset="100%" stop-color="#222d36" />
+                </linearGradient>
+                <linearGradient id="bellyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop id="bellyStop0" offset="0%" stop-color="#d5bfa4" />
+                  <stop id="bellyStop1" offset="100%" stop-color="#9e876f" />
+                </linearGradient>
+                <linearGradient id="wingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop id="wingStop0" offset="0%" stop-color="#6b4e3d" />
+                  <stop id="wingStop1" offset="100%" stop-color="#3a2920" />
+                </linearGradient>
+                <filter id="partGlow" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="4" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
 
-            <rect width="640" height="460" fill="url(#bgGlow)" />
+              <rect width="640" height="460" fill="url(#bgGlow)" />
 
-            <!-- Branch -->
-            <path d="M 80 390 Q 250 365 480 395 Q 550 405 600 392" stroke="#4b382a" stroke-width="14" stroke-linecap="round" fill="none" />
-            <path d="M 150 380 Q 175 352 210 344" stroke="#4b382a" stroke-width="7" stroke-linecap="round" fill="none" />
+              <!-- Archival double hairline frame inside SVG plate -->
+              <rect x="12" y="12" width="616" height="436" rx="8" fill="none" stroke="rgba(45, 90, 60, 0.2)" stroke-width="1" />
 
-            <!-- Legs & Claws -->
-            <g id="birdLegs" stroke="#8e7761" stroke-width="4" stroke-linecap="round" fill="none">
-              <path d="M 320 322 L 310 374 L 296 382 M 310 374 L 322 384 M 310 374 L 304 388" />
-              <path d="M 355 320 L 352 374 L 338 382 M 352 374 L 365 384" />
-            </g>
+              <!-- Branch with botanical leaf accent -->
+              <path d="M 80 390 Q 250 365 480 395 Q 550 405 600 392" stroke="#6d523a" stroke-width="13" stroke-linecap="round" fill="none" />
+              <path d="M 150 380 Q 175 352 210 344" stroke="#6d523a" stroke-width="6.5" stroke-linecap="round" fill="none" />
+              <path d="M 185 354 Q 172 332 150 330 Q 166 348 185 354 Z" fill="rgba(45, 90, 60, 0.35)" stroke="#2d5a3c" stroke-width="1" />
+              <path d="M 485 395 Q 515 372 544 378 Q 520 396 485 395 Z" fill="rgba(45, 90, 60, 0.3)" stroke="#2d5a3c" stroke-width="1" />
 
-            <!-- Bird Body Group (subtle posture bobbing while singing) -->
-            <g id="birdActorGroup">
-              <!-- Tail feathers -->
-              <g id="birdTailGroup">
-                <path id="birdTail1" d="M 410 280 L 565 335 L 552 355 L 395 305 Z" fill="#2c353d" stroke="#1b2228" stroke-width="1.5" />
-                <path id="birdTail2" d="M 418 272 L 580 315 L 570 335 L 405 292 Z" fill="#37434d" stroke="#1b2228" stroke-width="1.5" />
-                <!-- Species-specific white tail tips (e.g. Paraulata llanera) -->
-                <g id="tailTips" class="species-feature" opacity="0">
-                  <path id="tailTip1" d="M 584 340 L 598 344 L 584 366 L 572 362 Z" fill="#f8fafc" />
-                  <path id="tailTip2" d="M 598 318 L 612 322 L 602 344 L 589 340 Z" fill="#f8fafc" />
+              <!-- Legs & Claws -->
+              <g id="birdLegs" stroke="#8e7761" stroke-width="4" stroke-linecap="round" fill="none">
+                <path d="M 320 322 L 310 374 L 296 382 M 310 374 L 322 384 M 310 374 L 304 388" />
+                <path d="M 355 320 L 352 374 L 338 382 M 352 374 L 365 384" />
+              </g>
+
+              <!-- Bird Body Group -->
+              <g id="birdActorGroup">
+                <g id="birdTailGroup">
+                  <path id="birdTail1" d="M 410 280 L 565 335 L 552 355 L 395 305 Z" fill="#2c353d" stroke="#2d261f" stroke-width="1.5" />
+                  <path id="birdTail2" d="M 418 272 L 580 315 L 570 335 L 405 292 Z" fill="#37434d" stroke="#2d261f" stroke-width="1.5" />
+                  <g id="tailTips" class="species-feature" opacity="0">
+                    <path id="tailTip1" d="M 584 340 L 598 344 L 584 366 L 572 362 Z" fill="#f8fafc" />
+                    <path id="tailTip2" d="M 598 318 L 612 322 L 602 344 L 589 340 Z" fill="#f8fafc" />
+                  </g>
                 </g>
+
+                <path id="birdBody" d="M 215 130 C 200 100, 225 65, 265 65 C 300 65, 325 90, 330 120 C 365 155, 425 200, 445 265 C 430 305, 385 330, 325 330 C 260 330, 215 285, 210 225 C 208 185, 212 155, 215 130 Z"
+                      fill="url(#bodyGrad)" stroke="#2b2620" stroke-width="2" />
+
+                <path id="earTufts" class="species-feature" d="M 228 74 L 214 48 L 246 66 M 276 66 L 298 46 L 296 78"
+                      fill="#4a3b2e" stroke="#241c15" stroke-width="2" stroke-linejoin="round" opacity="0" />
+
+                <path id="headCap" class="species-feature" d="M 213 114 C 208 88, 228 63, 265 63 C 298 63, 322 84, 326 112 C 296 108, 255 112, 213 114 Z"
+                      fill="#1f2328" opacity="0" />
+
+                <path id="neckCollar" class="species-feature" d="M 214 134 Q 268 144 326 128"
+                      stroke="#f8fafc" stroke-width="6.5" stroke-linecap="round" fill="none" opacity="0" />
+
+                <path id="birdBelly" d="M 216 160 C 205 205, 212 275, 268 312 C 308 332, 355 322, 378 300 C 330 290, 275 245, 255 180 Z"
+                      fill="url(#bellyGrad)" opacity="0.86" />
+
+                <path id="throatBib" class="species-feature" d="M 213 119 C 210 144, 224 162, 255 166 C 266 154, 264 132, 254 120 Z"
+                      fill="#f8fafc" opacity="0" />
+                <g id="wattleBeard" class="species-feature" opacity="0">
+                  <path d="M 216 128 C 210 144, 206 164, 211 178 C 215 170, 219 152, 222 132 Z" fill="#18181b" stroke="#09090b" stroke-width="1" />
+                  <path d="M 223 131 C 219 152, 218 174, 225 188 C 228 176, 229 154, 230 135 Z" fill="#18181b" stroke="#09090b" stroke-width="1" />
+                  <path d="M 231 136 C 229 154, 231 170, 237 180 C 239 169, 238 150, 238 138 Z" fill="#27272a" stroke="#09090b" stroke-width="1" />
+                </g>
+
+                <path id="birdWing" d="M 285 168 C 345 162, 415 202, 448 272 C 410 278, 345 260, 295 222 C 275 205, 272 180, 285 168 Z"
+                      fill="url(#wingGrad)" stroke="#2a241e" stroke-width="1.5" />
+
+                <g id="wingBars" class="species-feature" opacity="0" stroke="#f1f5f9" stroke-width="3.5" stroke-linecap="round" fill="none">
+                  <path d="M 300 196 Q 340 196 372 214" />
+                  <path d="M 312 214 Q 352 216 386 236" />
+                </g>
+
+                <path id="eyeMask" class="species-feature" d="M 213 98 L 314 96 L 308 118 L 213 118 Z"
+                      fill="#171a1f" opacity="0" />
+
+                <path id="eyeBrow" class="species-feature" d="M 220 91 Q 248 76 284 87"
+                      stroke="#e9d8c4" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0" />
+
+                <circle id="eyeRing" class="species-feature" cx="242" cy="102" r="12" fill="none" stroke="#f59e0b" stroke-width="2.5" opacity="0" />
+                <circle id="eyeIris" cx="242" cy="102" r="9.5" fill="#11161b" />
+                <circle id="eyePupil" cx="242" cy="102" r="4.6" fill="#0b0d10" />
+                <circle cx="239.5" cy="99.5" r="3" fill="#ffffff" opacity="0.9" />
               </g>
 
-              <!-- Main Bird Silhouette -->
-              <path id="birdBody" d="M 215 130 C 200 100, 225 65, 265 65 C 300 65, 325 90, 330 120 C 365 155, 425 200, 445 265 C 430 305, 385 330, 325 330 C 260 330, 215 285, 210 225 C 208 185, 212 155, 215 130 Z"
-                    fill="url(#bodyGrad)" stroke="#1a2229" stroke-width="2" />
-
-              <!-- Species-specific owl ear tufts -->
-              <path id="earTufts" class="species-feature" d="M 228 74 L 214 48 L 246 66 M 276 66 L 298 46 L 296 78"
-                    fill="#4a3b2e" stroke="#241c15" stroke-width="2" stroke-linejoin="round" opacity="0" />
-
-              <!-- Species-specific head cap (e.g. Austral Thrush / Mallard) -->
-              <path id="headCap" class="species-feature" d="M 213 114 C 208 88, 228 63, 265 63 C 298 63, 322 84, 326 112 C 296 108, 255 112, 213 114 Z"
-                    fill="#1f2328" opacity="0" />
-
-              <!-- Species-specific white neck collar (e.g. Mallard Duck) -->
-              <path id="neckCollar" class="species-feature" d="M 214 134 Q 268 144 326 128"
-                    stroke="#f8fafc" stroke-width="6.5" stroke-linecap="round" fill="none" opacity="0" />
-
-              <!-- Breast / Belly -->
-              <path id="birdBelly" d="M 216 160 C 205 205, 212 275, 268 312 C 308 332, 355 322, 378 300 C 330 290, 275 245, 255 180 Z"
-                    fill="url(#bellyGrad)" opacity="0.82" />
-
-              <!-- Species-specific white throat bib (e.g. Cristofué) -->
-              <path id="throatBib" class="species-feature" d="M 213 119 C 210 144, 224 162, 255 166 C 266 154, 264 132, 254 120 Z"
-                    fill="#f8fafc" opacity="0" />
-              <!-- Species-specific bearded bellbird wattles (Pájaro campanero) -->
-              <g id="wattleBeard" class="species-feature" opacity="0">
-                <path d="M 216 128 C 210 144, 206 164, 211 178 C 215 170, 219 152, 222 132 Z" fill="#18181b" stroke="#09090b" stroke-width="1" />
-                <path d="M 223 131 C 219 152, 218 174, 225 188 C 228 176, 229 154, 230 135 Z" fill="#18181b" stroke="#09090b" stroke-width="1" />
-                <path d="M 231 136 C 229 154, 231 170, 237 180 C 239 169, 238 150, 238 138 Z" fill="#27272a" stroke="#09090b" stroke-width="1" />
+              <!-- Sound Waves -->
+              <g id="soundWaves" class="sound-waves" opacity="0">
+                <path d="M 140 105 Q 124 118 140 132" stroke="#c26d3a" stroke-width="2.5" fill="none" stroke-linecap="round" />
+                <path d="M 122 92 Q 98 118 122 145" stroke="#2d5a3c" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.75" />
+                <path d="M 102 78 Q 70 118 102 158" stroke="#c26d3a" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.45" />
               </g>
 
-              <!-- Wing -->
-              <path id="birdWing" d="M 285 168 C 345 162, 415 202, 448 272 C 410 278, 345 260, 295 222 C 275 205, 272 180, 285 168 Z"
-                    fill="url(#wingGrad)" stroke="#241913" stroke-width="1.5" />
-
-              <!-- Species-specific white wing bars (e.g. Paraulata llanera) -->
-              <g id="wingBars" class="species-feature" opacity="0" stroke="#f1f5f9" stroke-width="3.5" stroke-linecap="round" fill="none">
-                <path d="M 300 196 Q 340 196 372 214" />
-                <path d="M 312 214 Q 352 216 386 236" />
+              <!-- SELECTABLE ANATOMICAL PARTS -->
+              <g class="bird-part" data-part="beak" tabindex="0" role="button" aria-label="Pico">
+                <g id="beakUpper" class="beak-upper">
+                  <path id="beakUpperPath" d="M 217 104 L 154 114 L 214 118 Z" fill="#d99b38" stroke="#6d4a13" stroke-width="1.5" />
+                </g>
+                <g id="beakLower" class="beak-lower">
+                  <path id="beakLowerPath" d="M 214 118 L 160 120 L 217 128 Z" fill="#b87c24" stroke="#6d4a13" stroke-width="1.5" />
+                </g>
+                <circle class="part-hotspot" cx="186" cy="116" r="24" />
+                <text class="part-label" x="135" y="150">Pico</text>
               </g>
 
-              <!-- Species-specific dark eye mask (e.g. Cristofué) -->
-              <path id="eyeMask" class="species-feature" d="M 213 98 L 314 96 L 308 118 L 213 118 Z"
-                    fill="#171a1f" opacity="0" />
-
-              <!-- Species-specific eyebrow stripe (e.g. Wren / Cristofué) -->
-              <path id="eyeBrow" class="species-feature" d="M 220 91 Q 248 76 284 87"
-                    stroke="#e9d8c4" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0" />
-
-              <!-- Eye & Optional Eye Ring (e.g. Blackbird) -->
-              <circle id="eyeRing" class="species-feature" cx="242" cy="102" r="12" fill="none" stroke="#f59e0b" stroke-width="2.5" opacity="0" />
-              <circle id="eyeIris" cx="242" cy="102" r="9.5" fill="#11161b" />
-              <circle id="eyePupil" cx="242" cy="102" r="4.6" fill="#0b0d10" />
-              <circle cx="239.5" cy="99.5" r="3" fill="#ffffff" opacity="0.9" />
-            </g>
-
-            <!-- Sound Waves (animated when singing) -->
-            <g id="soundWaves" class="sound-waves" opacity="0">
-              <path d="M 140 105 Q 124 118 140 132" stroke="#38bdf8" stroke-width="2.5" fill="none" stroke-linecap="round" />
-              <path d="M 122 92 Q 98 118 122 145" stroke="#38bdf8" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.7" />
-              <path d="M 102 78 Q 70 118 102 158" stroke="#38bdf8" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.45" />
-            </g>
-
-            <!-- SELECTABLE ANATOMICAL PARTS -->
-
-            <!-- 1. Pico (Beak) -->
-            <g class="bird-part" data-part="beak" tabindex="0" role="button" aria-label="Pico">
-              <g id="beakUpper" class="beak-upper">
-                <path id="beakUpperPath" d="M 217 104 L 154 114 L 214 118 Z" fill="#d99b38" stroke="#6d4a13" stroke-width="1.5" />
+              <g class="bird-part" data-part="head" tabindex="0" role="button" aria-label="Cabeza y Postura">
+                <path class="part-overlay" d="M 218 100 C 218 72, 255 62, 286 72 C 304 78, 315 95, 310 112 C 280 118, 245 114, 218 100 Z" />
+                <circle class="part-hotspot" cx="266" cy="86" r="24" />
+                <text class="part-label" x="266" y="48" text-anchor="middle">Cabeza (Vibrato)</text>
               </g>
-              <g id="beakLower" class="beak-lower">
-                <path id="beakLowerPath" d="M 214 118 L 160 120 L 217 128 Z" fill="#b87c24" stroke="#6d4a13" stroke-width="1.5" />
+
+              <g class="bird-part" data-part="throat" tabindex="0" role="button" aria-label="Garganta y Orofaringe">
+                <ellipse id="throatPulse" class="part-overlay" cx="242" cy="146" rx="22" ry="18" />
+                <circle class="part-hotspot" cx="242" cy="146" r="22" />
+                <line class="leader-line" x1="222" y1="146" x2="145" y2="185" />
+                <text class="part-label" x="140" y="198" text-anchor="end">Garganta</text>
               </g>
-              <circle class="part-hotspot" cx="186" cy="116" r="24" />
-              <text class="part-label" x="135" y="150">Pico</text>
-            </g>
 
-            <!-- 2. Cabeza / Cresta (Head & Vibrato) -->
-            <g class="bird-part" data-part="head" tabindex="0" role="button" aria-label="Cabeza y Postura">
-              <path class="part-overlay" d="M 218 100 C 218 72, 255 62, 286 72 C 304 78, 315 95, 310 112 C 280 118, 245 114, 218 100 Z" />
-              <circle class="part-hotspot" cx="266" cy="86" r="24" />
-              <text class="part-label" x="266" y="52" text-anchor="middle">Cabeza (Vibrato)</text>
-            </g>
-
-            <!-- 3. Garganta / Orofaringe (Throat) -->
-            <g class="bird-part" data-part="throat" tabindex="0" role="button" aria-label="Garganta y Orofaringe">
-              <ellipse id="throatPulse" class="part-overlay" cx="242" cy="146" rx="22" ry="18" />
-              <circle class="part-hotspot" cx="242" cy="146" r="22" />
-              <line class="leader-line" x1="222" y1="146" x2="145" y2="185" />
-              <text class="part-label" x="140" y="198" text-anchor="end">Garganta</text>
-            </g>
-
-            <!-- 4. Tráquea (Trachea) -->
-            <g class="bird-part" data-part="trachea" tabindex="0" role="button" aria-label="Tráquea">
-              <path id="tracheaTube" class="part-overlay trachea-tube" d="M 248 158 Q 262 184 274 208" stroke-width="10" stroke-linecap="round" fill="none" />
-              <circle class="part-hotspot" cx="262" cy="184" r="18" />
-              <line class="leader-line" x1="248" y1="184" x2="165" y2="235" />
-              <text class="part-label" x="160" y="246" text-anchor="end">Tráquea</text>
-            </g>
-
-            <!-- 5. Siringe (Syrinx - Dual Voice Organ) -->
-            <g class="bird-part" data-part="syrinx" tabindex="0" role="button" aria-label="Siringe">
-              <g id="syrinxNode">
-                <circle class="part-overlay" cx="282" cy="218" r="15" />
-                <circle cx="277" cy="221" r="4.5" fill="#fb7185" opacity="0.9" />
-                <circle cx="287" cy="221" r="4.5" fill="#38bdf8" opacity="0.9" />
+              <g class="bird-part" data-part="trachea" tabindex="0" role="button" aria-label="Tráquea">
+                <path id="tracheaTube" class="part-overlay trachea-tube" d="M 248 158 Q 262 184 274 208" stroke-width="10" stroke-linecap="round" fill="none" />
+                <circle class="part-hotspot" cx="262" cy="184" r="18" />
+                <line class="leader-line" x1="248" y1="184" x2="165" y2="235" />
+                <text class="part-label" x="160" y="246" text-anchor="end">Tráquea</text>
               </g>
-              <circle class="part-hotspot" cx="282" cy="218" r="20" />
-              <line class="leader-line" x1="270" y1="226" x2="178" y2="285" />
-              <text class="part-label" x="172" y="295" text-anchor="end">Siringe (Dual)</text>
-            </g>
 
-            <!-- 6. Sacos Aéreos (Air Sacs / Lungs) -->
-            <g class="bird-part" data-part="airsacs" tabindex="0" role="button" aria-label="Sacos Aéreos">
-              <g id="airSacsGroup">
-                <ellipse class="part-overlay" cx="316" cy="258" rx="34" ry="24" transform="rotate(-12 316 258)" />
-                <ellipse class="part-overlay" cx="354" cy="268" rx="22" ry="16" transform="rotate(-18 354 268)" />
+              <g class="bird-part" data-part="syrinx" tabindex="0" role="button" aria-label="Siringe">
+                <g id="syrinxNode">
+                  <circle class="part-overlay" cx="282" cy="218" r="15" />
+                  <circle cx="277" cy="221" r="4.5" fill="#c26d3a" opacity="0.95" />
+                  <circle cx="287" cy="221" r="4.5" fill="#2d5a3c" opacity="0.95" />
+                </g>
+                <circle class="part-hotspot" cx="282" cy="218" r="20" />
+                <line class="leader-line" x1="270" y1="226" x2="178" y2="285" />
+                <text class="part-label" x="172" y="295" text-anchor="end">Siringe (Dual)</text>
               </g>
-              <circle class="part-hotspot" cx="326" cy="260" r="32" />
-              <line class="leader-line" x1="340" y1="276" x2="430" y2="335" />
-              <text class="part-label" x="436" y="346">Sacos Aéreos</text>
-            </g>
 
-            <!-- Quiz Mystery Question Mark -->
-            <text id="quizMysteryMark" class="quiz-mystery-mark" x="285" y="218" text-anchor="middle" opacity="0">?</text>
+              <g class="bird-part" data-part="airsacs" tabindex="0" role="button" aria-label="Sacos Aéreos">
+                <g id="airSacsGroup">
+                  <ellipse class="part-overlay" cx="316" cy="258" rx="34" ry="24" transform="rotate(-12 316 258)" />
+                  <ellipse class="part-overlay" cx="354" cy="268" rx="22" ry="16" transform="rotate(-18 354 268)" />
+                </g>
+                <circle class="part-hotspot" cx="326" cy="260" r="32" />
+                <line class="leader-line" x1="340" y1="276" x2="430" y2="335" />
+                <text class="part-label" x="436" y="346">Sacos Aéreos</text>
+              </g>
 
-            <!-- Species Badge -->
-            <text id="speciesBadgeText" class="species-badge-svg" x="620" y="30" text-anchor="end">Ruiseñor común · Luscinia megarhynchos</text>
-          </svg>
+              <text id="quizMysteryMark" class="quiz-mystery-mark" x="285" y="218" text-anchor="middle" opacity="0">?</text>
+              <text id="speciesBadgeText" class="species-badge-svg" x="614" y="34" text-anchor="end">Turpial venezolano · Icterus icterus</text>
+            </svg>
+          </div>
+
+          <div class="selected-summary">
+            <span class="summary-label">Órganos en estudio:</span>
+            <div id="selectedChips" class="chips-container"></div>
+          </div>
         </div>
 
-        <!-- Selected Parts Chips -->
-        <div class="selected-summary">
-          <span class="summary-label">Partes seleccionadas:</span>
-          <div id="selectedChips" class="chips-container"></div>
-        </div>
-
-        <!-- Bioacoustic & Ornithological Species Card -->
+        <!-- Archival Field Card -->
         <div id="speciesEduCard" class="card edu-species-card" aria-live="polite"></div>
 
-        <!-- Guess the Bird Quiz Card -->
+        <!-- Quiz Card (replaces field card while Quiz active) -->
         <div id="quizCard" class="card quiz-card" hidden aria-live="polite">
           <div class="quiz-header">
-            <h3>🎯 Adivina el Ave</h3>
+            <h3>🎯 Identificación de Campo (Quiz)</h3>
             <div class="quiz-stats">
               <span id="quizScoreBadge" class="badge-value">0 pts</span>
               <span id="quizStreakBadge" class="badge-count">Racha: 0</span>
@@ -309,123 +310,134 @@
         </div>
       </section>
 
-      <!-- Right: Pitch, Multi-Part Controls & Spectrogram -->
-      <section class="panel controls-panel">
-        <!-- Master Pitch / Tone Card -->
-        <div class="card pitch-card">
-          <div class="card-header">
-            <h3>Tono de Canto (Pitch &amp; Registro)</h3>
-            <span id="pitchReadout" class="badge-value">2400 Hz (0 st)</span>
-          </div>
-
-          <div class="control-row">
-            <label for="masterPitchSlider">Tono maestro (Semitonos)</label>
-            <input type="range" id="masterPitchSlider" min="-18" max="18" step="0.5" value="0" />
-          </div>
-
-          <div class="control-row">
-            <label for="baseFreqSlider">Frecuencia base (Hz)</label>
-            <input type="range" id="baseFreqSlider" min="150" max="7500" step="10" value="2400" />
-          </div>
-
-          <div class="control-row">
-            <label for="reverbSlider">Acústica de bosque</label>
-            <input type="range" id="reverbSlider" min="0" max="1" step="0.05" value="0.35" />
-          </div>
-        </div>
-
-        <!-- Dynamic Controls for Selected Parts -->
-        <div class="card parts-controls-card">
-          <div class="card-header">
-            <h3>Controles de Partes Seleccionadas</h3>
-            <span id="selectedCountBadge" class="badge-count">2 activas</span>
-          </div>
-
-          <div id="partControlsList" class="part-controls-list">
-            <!-- Populated dynamically based on multi-selection -->
-          </div>
-        </div>
-
-        <!-- Live Spectrogram & Waveform -->
-        <div class="card viz-card">
-          <div class="card-header">
-            <h3>Espectrograma en Tiempo Real</h3>
+      <!-- Right Folio: Field Oscilloscope + Tabbed Workbench -->
+      <section class="folio-right">
+        <!-- Recessed Dark Field Scope -->
+        <div class="field-scope">
+          <div class="card-header scope-header">
+            <h3>Osciloscopio de Campo · Espectrograma</h3>
             <div class="viz-actions">
-              <button id="specScaleBtn" class="btn btn-xs" title="Alternar entre escala logarítmica y lineal">Escala: Log</button>
-              <span id="activePhraseLabel" class="badge-subtle">En espera</span>
+              <button id="specScaleBtn" class="btn btn-xs scope-btn" title="Alternar entre escala logarítmica y lineal">Escala: Log</button>
+              <span id="activePhraseLabel" class="scope-phrase">En espera</span>
             </div>
           </div>
           <div class="spec-wrapper">
             <canvas id="spectrogramCanvas" width="520" height="160"></canvas>
             <div id="specAxis" class="spec-axis" aria-hidden="true"></div>
           </div>
-          <canvas id="waveformCanvas" width="520" height="56"></canvas>
+          <canvas id="waveformCanvas" width="520" height="52"></canvas>
 
-          <!-- Spectrogram Reading Guide -->
-          <details class="spec-guide" open>
-            <summary>Guía rápida: cómo leer el espectrograma</summary>
+          <details class="spec-guide">
+            <summary>Guía de lectura del espectrograma</summary>
             <div id="specGuideGrid" class="spec-guide-grid"></div>
           </details>
         </div>
+
+        <!-- Editorial Module Tabs -->
+        <nav class="notebook-tabs" role="tablist" aria-label="Módulos del cuaderno">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="anatomy">Anatomía</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="lab">Laboratorio</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="ecosystem">Nicho Acústico</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="piano">Teclado Vocal</button>
+          <button type="button" id="quizModeBtn" class="tab-btn tab-quiz" role="tab" aria-selected="false" data-tab="quiz">🎯 Quiz</button>
+        </nav>
+
+        <!-- Tab 1: Anatomy & Pitch -->
+        <div class="tab-panel" data-tab-panel="anatomy">
+          <div class="card pitch-card">
+            <div class="card-header">
+              <h3>Afinación y Registro</h3>
+              <span id="pitchReadout" class="badge-value">2400 Hz (0 st)</span>
+            </div>
+            <div class="control-row">
+              <label for="masterPitchSlider">Tono maestro (Semitonos)</label>
+              <input type="range" id="masterPitchSlider" min="-18" max="18" step="0.5" value="0" />
+            </div>
+            <div class="control-row">
+              <label for="baseFreqSlider">Frecuencia base (Hz)</label>
+              <input type="range" id="baseFreqSlider" min="150" max="7500" step="10" value="2400" />
+            </div>
+            <div class="control-row">
+              <label for="reverbSlider">Acústica de bosque</label>
+              <input type="range" id="reverbSlider" min="0" max="1" step="0.05" value="0.35" />
+            </div>
+          </div>
+
+          <div class="card parts-controls-card">
+            <div class="card-header">
+              <h3>Órganos Seleccionados</h3>
+              <span id="selectedCountBadge" class="badge-count">2 activas</span>
+            </div>
+            <div id="partControlsList" class="part-controls-list"></div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Guided Lab -->
+        <div class="tab-panel edu-lab-card" data-tab-panel="lab" hidden>
+          <div class="piano-header">
+            <div>
+              <h3>Laboratorio Guiado: Experimentos A vs. B</h3>
+              <p class="hint">Alterna parámetros anatómicos para escuchar y medir su huella en el espectrograma</p>
+            </div>
+            <button id="resetExperimentBtn" class="btn btn-xs" title="Volver al preset natural de la especie">↺ Restaurar ave</button>
+          </div>
+          <div id="experimentsGrid" class="experiments-grid"></div>
+          <div id="experimentFeedback" class="exp-feedback">
+            Elige un experimento para comparar paso <strong>A vs. B</strong> directamente sobre la anatomía del ave activa.
+          </div>
+        </div>
+
+        <!-- Tab 3: Acoustic Niche -->
+        <div class="tab-panel ecosystem-card" data-tab-panel="ecosystem" hidden>
+          <div class="piano-header">
+            <div>
+              <h3>Nicho Acústico: Coro y Enmascaramiento</h3>
+              <p class="hint">Escucha varias especies simultáneas ocupando distintas bandas de frecuencia</p>
+            </div>
+            <button id="stopChorusBtn" class="btn btn-xs" disabled title="Detener el coro de ecosistema">■ Detener coro</button>
+          </div>
+          <div id="ecosystemGrid" class="ecosystem-grid"></div>
+          <div class="urban-noise-bar">
+            <label for="urbanNoiseSlider">🚗 Ruido urbano / tráfico (80–600 Hz)</label>
+            <input type="range" id="urbanNoiseSlider" min="0" max="1" step="0.05" value="0" />
+            <span id="urbanNoiseReadout" class="badge-value">0%</span>
+          </div>
+          <div id="ecosystemFeedback" class="eco-feedback">
+            Selecciona una escena para activar el coro simultáneo, o sube el ruido urbano para ver cómo el tráfico tapa las frecuencias graves.
+          </div>
+        </div>
+
+        <!-- Tab 4: Vocal Keyboard -->
+        <div class="tab-panel piano-card" data-tab-panel="piano" hidden>
+          <div class="piano-header">
+            <div>
+              <h3>Teclado Vocal (Canto por Nota)</h3>
+              <p class="hint">Teclas físicas: <strong>A–L / Ñ</strong> · sostenidos <strong>W E T Y U O P</strong> · octava <strong>Z / X</strong></p>
+            </div>
+            <div class="octave-controls">
+              <button id="recMelodyBtn" class="btn btn-xs">● Grabar melodía</button>
+              <button id="playMelodyBtn" class="btn btn-xs" disabled>▶ Reproducir</button>
+              <button id="octaveDownBtn" class="btn btn-xs">− Octava</button>
+              <span id="octaveBadge" class="badge-value">Octava 6</span>
+              <button id="octaveUpBtn" class="btn btn-xs">+ Octava</button>
+            </div>
+          </div>
+          <div id="pianoKeys" class="piano-keys" role="group" aria-label="Piano de notas"></div>
+        </div>
+
+        <!-- Tab 5: Quiz Companion Note -->
+        <div class="tab-panel card quiz-companion-card" data-tab-panel="quiz" hidden>
+          <h3>Observación Bioacústica a Ciegas</h3>
+          <p class="hint">
+            La identidad del ave y su rango en frecuencia permanecen ocultos mientras identificas el canto.
+            Observa la altura, pendiente y armónicos en el osciloscopio superior y elige una de las 4 opciones bajo la lámina.
+          </p>
+          <p class="hint">
+            Cambia de pestaña en cualquier momento para regresar al modo libre de exploración.
+          </p>
+        </div>
       </section>
     </main>
-
-    <!-- Guided Anatomy Experiments Lab -->
-    <section class="panel edu-lab-card" aria-label="Laboratorio guiado de bioacústica">
-      <div class="piano-header">
-        <div>
-          <h3>Laboratorio Guiado: Experimentos de Bioacústica</h3>
-          <p class="hint">Pulsa un experimento para alternar entre los estados <strong>A</strong> y <strong>B</strong>, escuchar la diferencia y observar el cambio en el espectrograma</p>
-        </div>
-        <button id="resetExperimentBtn" class="btn btn-xs" title="Volver al preset natural de la especie">↺ Restaurar ave</button>
-      </div>
-      <div id="experimentsGrid" class="experiments-grid"></div>
-      <div id="experimentFeedback" class="exp-feedback">
-        Elige un experimento para comparar paso <strong>A vs. B</strong> directamente sobre la anatomía del ave activa.
-      </div>
-    </section>
-
-    <!-- Acoustic Niche Ecosystem Chorus & Urban Noise -->
-    <section class="panel ecosystem-card" aria-label="Nicho acústico y coro de ecosistema">
-      <div class="piano-header">
-        <div>
-          <h3>Nicho Acústico: Coro de Ecosistema y Ruido Urbano</h3>
-          <p class="hint">Escucha varias especies a la vez y observa cómo cada una ocupa su propia franja en el espectrograma</p>
-        </div>
-        <button id="stopChorusBtn" class="btn btn-xs" disabled title="Detener el coro de ecosistema">■ Detener coro</button>
-      </div>
-
-      <div id="ecosystemGrid" class="ecosystem-grid"></div>
-
-      <div class="urban-noise-bar">
-        <label for="urbanNoiseSlider">🚗 Ruido urbano / tráfico (enmascaramiento 80–600 Hz)</label>
-        <input type="range" id="urbanNoiseSlider" min="0" max="1" step="0.05" value="0" />
-        <span id="urbanNoiseReadout" class="badge-value">0%</span>
-      </div>
-
-      <div id="ecosystemFeedback" class="eco-feedback">
-        Selecciona una escena para activar el coro simultáneo, o sube el ruido urbano para ver cómo el tráfico tapa las frecuencias graves.
-      </div>
-    </section>
-
-    <!-- Bottom: Interactive Musical Keyboard -->
-    <section class="panel piano-card" aria-label="Teclado musical para el canto">
-      <div class="piano-header">
-        <div>
-          <h3>Teclado Vocal (Canto por Nota)</h3>
-          <p class="hint">Haz clic o desliza sobre las teclas, o usa el teclado físico (<strong>A–L / Ñ</strong>, sostenidos <strong>W E T Y U O P</strong>, octava <strong>Z / X</strong>)</p>
-        </div>
-        <div class="octave-controls">
-          <button id="recMelodyBtn" class="btn btn-xs" title="Grabar secuencia de notas del teclado">● Grabar melodía</button>
-          <button id="playMelodyBtn" class="btn btn-xs" disabled title="Reproducir melodía grabada">▶ Reproducir</button>
-          <button id="octaveDownBtn" class="btn btn-xs" title="Bajar octava (Z)">− Octava</button>
-          <span id="octaveBadge" class="badge-value">Octava 6</span>
-          <button id="octaveUpBtn" class="btn btn-xs" title="Subir octava (X)">+ Octava</button>
-        </div>
-      </div>
-
-      <div id="pianoKeys" class="piano-keys" role="group" aria-label="Piano de notas"></div>
-    </section>
   </div>
 
   <script type="module" src="src/app.js"></script>
