@@ -196,6 +196,94 @@ export const SPECIES_EDUCATION = {
       'Su siringe diminuta y tráquea extremadamente corta resuenan por encima de 6 kHz en ráfagas rapidísimas, evitando por completo el enmascaramiento de insectos y viento en graves.',
     funFact:
       'Es una de las pocas familias de aves, junto con los pájaros cantores y loros, capaces de aprender vocalizaciones nuevas por imitación.'
+  },
+  azulejo: {
+    commonName: 'Azulejo de jardín',
+    scientificName: 'Thraupis episcopus',
+    region: 'Venezuela, Centro y Sudamérica',
+    habitatLabel: 'Jardines urbanos, parques y bosques secundarios',
+    freqRange: '4.4 – 7.4 kHz',
+    songRole: 'Cohesión de pareja y presencia territorial en copas',
+    conservation: 'Preocupación menor (LC)',
+    bioacoustics:
+      'Emite secuencias rápidas de notas sibilantes y finas muy agudas en el borde superior del espectro urbano, manteniéndose audible sobre el tráfico grave.',
+    funFact:
+      'Es una de las aves más familiares de los patios y plazas de Venezuela; sus plumas azules deben gran parte de su color a la nanoestructura que dispersa la luz, no solo a pigmentos.'
+  },
+  campanero: {
+    commonName: 'Pájaro campanero',
+    scientificName: 'Procnias averano',
+    region: 'Venezuela (cordilleras y Guayana) y Trinidad',
+    habitatLabel: 'Bosques nublados y selvas húmedas de montaña',
+    freqRange: '1.2 – 3.5 kHz',
+    songRole: 'Exhibición de machos adultos en perchas altas',
+    conservation: 'Preocupación menor (LC)',
+    bioacoustics:
+      'Su siringe y enorme abertura bucal producen un golpe percusivo seguido de una campanada metálica con parciales inarmónicos que resuena a más de un kilómetro.',
+    bioClue:
+      'Su enorme abertura bucal y siringe generan un ataque explosivo seguido de una resonancia metálica rica en parciales inarmónicos capaz de viajar más de un kilómetro por el dosel.',
+    funFact:
+      'Los machos exhiben un penacho de carúnculas negras colgantes bajo el pico y rivalizan entre las aves más ruidosas del planeta, superando los 110 decibelios.'
+  },
+  guacharo: {
+    commonName: 'Guácharo',
+    scientificName: 'Steatornis caripensis',
+    region: 'Venezuela (Caripe) y norte de Sudamérica',
+    habitatLabel: 'Cuevas oscuras y bosques montanos con palmas',
+    freqRange: '0.6 – 12+ kHz (clicks)',
+    songRole: 'Ecolocalización cavernícola y llamadas sociales',
+    conservation: 'Preocupación menor (LC)',
+    bioacoustics:
+      'A diferencia de los murciélagos ultrasónicos, el guácharo navega cavernas oscuras mediante chasquidos o clicks de banda ancha audibles para el oído humano, acompañados de graznidos roncos.',
+    bioClue:
+      'Emite trenes acelerados de pulsos brevísimos y chasquidos de banda ancha perfectamente audibles en el espectrograma como líneas verticales, junto con llamadas cavernícolas ásperas.',
+    funFact:
+      'Alexander von Humboldt lo describió científicamente en 1799 tras visitar la célebre Cueva del Guácharo en Caripe (estado Monagas); es la única ave frugívora nocturna voladora conocida.'
+  },
+  cuco: {
+    commonName: 'Cuco europeo',
+    scientificName: 'Cuculus canorus',
+    region: 'Europa, Asia y África (migratorio)',
+    habitatLabel: 'Bosques templados, campiñas y humedales con cañaverales',
+    freqRange: '520 – 780 Hz',
+    songRole: 'Anuncio territorial primaveral del macho',
+    conservation: 'Preocupación menor (LC)',
+    bioacoustics:
+      'Produce un intervalo bisílabo puro y aflautado de tercera mayor o menor descendente («¡Cu-cú!»), con escasos armónicos y resonancia traqueal hueca que viaja gran distancia.',
+    bioClue:
+      'Vocaliza un par de notas aflautadas muy puras separadas por una pausa breve y un intervalo musical descendente limpio (tercera mayor o menor) con casi nada de ruido.',
+    funFact:
+      'Famoso por su parasitismo de puesta y por haber inspirado el mecanismo acústico de los relojes de cuco tradicionales de la Selva Negra.'
+  },
+  cuervo: {
+    commonName: 'Cuervo común',
+    scientificName: 'Corvus corax',
+    region: 'Hemisferio Norte (Norteamérica, Europa y Asia)',
+    habitatLabel: 'Acantilados, bosques boreales, tundras y montañas',
+    freqRange: '130 – 950 Hz',
+    songRole: 'Comunicación social compleja, alerta y cohesión',
+    conservation: 'Preocupación menor (LC)',
+    bioacoustics:
+      'Su gran tamaño corporal y tráquea robusta producen un graznido gutural grave («¡Kraaa!») saturado de armónicos bajos y pulsaciones glóticas ásperas (~34 Hz).',
+    bioClue:
+      'Su tracto vocal largo produce llamadas muy graves y guturales con armónicos bajos densos y gran aspereza glótica, lejos de los silbidos agudos de pequeños pájaros.',
+    funFact:
+      'Está entre las aves más inteligentes del planeta: resuelve acertijos complejos, fabrica herramientas y posee docenas de llamadas diferenciadas e incluso imitación vocal.'
+  },
+  gaviota: {
+    commonName: 'Gaviota argéntea',
+    scientificName: 'Larus argentatus',
+    region: 'Costas del Atlántico Norte y mares templados',
+    habitatLabel: 'Acantilados costeros, estuarios, playas y lagunas',
+    freqRange: '900 Hz – 3.2 kHz',
+    songRole: 'Reclamo territorial en colonia y «Llamada Larga»',
+    conservation: 'Preocupación menor (LC)',
+    bioacoustics:
+      'Combina quejidos descendentes nasales («¡Kiii-ooo!») con la célebre «Llamada Larga» en cascada rítmica («¡Kyo-kyo-kyaa!»), cargada de formantes brillantes para atravesar el estruendo del oleaje.',
+    bioClue:
+      'Alterna gemidos descendentes penetrantes con series arqueadas rítmicas de notas nasales brillantes optimizadas para propagarse sobre el viento marino y el oleaje.',
+    funFact:
+      'Las gaviotas adultas muestran una mancha roja bajo la punta del pico amarillo que sirve de diana visual para que los polluelos picoteen y soliciten alimento.'
   }
 };
 
@@ -325,8 +413,8 @@ export const ECOSYSTEM_SCENES = [
   },
   {
     id: 'wetland',
-    title: '🌊 Humedal y Laguna',
-    species: ['goose', 'duck', 'wren'],
-    desc: 'Contraste entre resonadores largos de formantes nasales graves (ganso y pato en el agua) frente a las cascadas agudas del chochín en la orilla.'
+    title: '🌊 Humedal y Costa',
+    species: ['goose', 'duck', 'gaviota'],
+    desc: 'Contraste entre resonadores largos de formantes nasales graves (ganso y pato en lagunas) frente al llamado agudo y brillante de la gaviota sobre el oleaje costero.'
   }
 ];

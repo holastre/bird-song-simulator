@@ -4,10 +4,10 @@ Simulador web interactivo de canto de aves basado en **Web Audio API**, **SVG an
 
 ## Características
 
-- **14 especies agrupadas por región con síntesis y anatomía propia:**
-  - *Venezuela y Sudamérica:* Turpial venezolano (*Icterus icterus*), Cardenalito (*Spinus cucullatus*), Cristofué (*Pitangus sulphuratus*), Paraulata llanera (*Mimus gilvus*), Guacamaya azul-amarilla (*Ara ararauna*) y Zorzal patagónico (*Turdus falcklandii*).
-  - *Cantoras clásicas:* Ruiseñor común, Mirlo común, Canario doméstico y Chochín / Ratona.
-  - *Acuáticas:* Ánade real (Pato) y Ganso común.
+- **20 especies agrupadas por región con síntesis y anatomía propia:**
+  - *Venezuela y Sudamérica:* Turpial venezolano (*Icterus icterus*), Cardenalito (*Spinus cucullatus*), Cristofué (*Pitangus sulphuratus*), Paraulata llanera (*Mimus gilvus*), Azulejo de jardín (*Thraupis episcopus*), Pájaro campanero (*Procnias averano* con campanada metálica), Guacamaya azul-amarilla (*Ara ararauna*), Guácharo (*Steatornis caripensis* con clicks de ecolocalización audibles) y Zorzal patagónico (*Turdus falcklandii*).
+  - *Clásicos del Mundo y Cantoras:* Ruiseñor común, Mirlo común, Canario doméstico, Chochín / Ratona, Cuco europeo (*Cuculus canorus*) y Cuervo común (*Corvus corax*).
+  - *Acuáticas y Costeras:* Ánade real (Pato), Ganso común y Gaviota argéntea (*Larus argentatus*).
   - *Extremos del espectro:* Búho cornudo (`~330 Hz`) y Colibrí esmeralda (`>6 kHz`).
 - **Modo educativo y divulgación:** Ficha ornitológica y bioacústica por especie, guía visual para interpretar el espectrograma y **Laboratorio Guiado** con 4 experimentos A/B de 1 clic sobre siringe, pico, tráquea y sacos aéreos/vibrato.
 - **Nicho Acústico (Coro de Ecosistema + Ruido Urbano):** Escenas con múltiples especies cantando a la vez en bandas de frecuencia separadas y simulador de ruido de tráfico (`80–600 Hz`) para observar el enmascaramiento acústico.

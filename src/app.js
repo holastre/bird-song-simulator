@@ -157,6 +157,7 @@ const speciesSvgEls = {
   eyeMask: document.getElementById('eyeMask'),
   earTufts: document.getElementById('earTufts'),
   throatBib: document.getElementById('throatBib'),
+  wattleBeard: document.getElementById('wattleBeard'),
   eyeIris: document.getElementById('eyeIris'),
   wingBars: document.getElementById('wingBars'),
   tailTips: document.getElementById('tailTips'),
@@ -212,6 +213,7 @@ function applySpeciesVisuals(speciesKey) {
   speciesSvgEls.tailTips.setAttribute('opacity', v.features.tailTips ? '0.95' : '0');
   speciesSvgEls.throatBib.setAttribute('opacity', v.features.throatBib ? '0.96' : '0');
   speciesSvgEls.throatBib.setAttribute('fill', v.features.throatBibFill || '#f8fafc');
+  speciesSvgEls.wattleBeard.setAttribute('opacity', v.features.wattleBeard ? '0.96' : '0');
   speciesSvgEls.headCap.setAttribute('opacity', v.features.headCap ? '0.94' : '0');
   if (v.features.headCapFill) {
     speciesSvgEls.headCap.setAttribute('fill', v.features.headCapFill);
@@ -600,16 +602,22 @@ const PIANO_LAYOUT = [
 
 const SPECIES_DEFAULT_OCTAVE = {
   goose: 3,
+  cuervo: 3,
   buho: 4,
   duck: 4,
   guacamaya: 5,
+  cuco: 5,
+  guacharo: 5,
   turpial: 6,
   blackbird: 6,
   thrush: 6,
   cristofue: 6,
   paraulata: 6,
+  campanero: 6,
+  gaviota: 6,
   nightingale: 6,
   cardenalito: 7,
+  azulejo: 7,
   canary: 7,
   wren: 7,
   colibri: 8
@@ -939,8 +947,10 @@ function runAnatomyExperiment(exp) {
 
   experimentFeedback.innerHTML = `<strong>${exp.title} — ${step.label}:</strong> ${step.explanation}`;
 
-  // Trigger audio demonstration (waterfowl keep their natural nasal call)
-  const isWaterfowl = engine.speciesKey === 'duck' || engine.speciesKey === 'goose';
+  // Trigger audio demonstration (raspy/non-passerine calls keep their natural call)
+  const isWaterfowl = ['duck', 'goose', 'guacamaya', 'guacharo', 'cuervo', 'gaviota'].includes(
+    engine.speciesKey
+  );
   if (exp.motif && !isWaterfowl) {
     engine.triggerMotif(exp.motif);
   } else {

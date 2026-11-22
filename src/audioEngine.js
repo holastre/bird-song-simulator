@@ -173,6 +173,78 @@ export const SPECIES_PRESETS = {
     beak: { aperture: 0.9, beakMod: 0.75 },
     head: { vibratoDepth: 0.3, vibratoRate: 22 },
     motifWeights: ['hummingbirdChatter', 'hummingbirdChatter', 'chirp']
+  },
+  azulejo: {
+    name: 'Azulejo de jardín',
+    baseFreq: 5200,
+    pitchSemitones: 0,
+    syrinx: { dualVoice: 0.42, harmonicRichness: 0.24 },
+    airsacs: { pressure: 1.05, tempo: 1.38 },
+    trachea: { resonance: 0.36, lengthFactor: 0.74 },
+    throat: { filterTracking: 0.76, openness: 0.78 },
+    beak: { aperture: 0.88, beakMod: 0.86 },
+    head: { vibratoDepth: 0.28, vibratoRate: 18 },
+    motifWeights: ['azulejoChatter', 'azulejoChatter', 'chirp', 'warble']
+  },
+  campanero: {
+    name: 'Pájaro campanero',
+    baseFreq: 1720,
+    pitchSemitones: 0,
+    syrinx: { dualVoice: 0.68, harmonicRichness: 0.58 },
+    airsacs: { pressure: 1.45, tempo: 0.92 },
+    trachea: { resonance: 0.85, lengthFactor: 1.06 },
+    throat: { filterTracking: 0.92, openness: 0.88 },
+    beak: { aperture: 0.98, beakMod: 0.95 },
+    head: { vibratoDepth: 0.08, vibratoRate: 8 },
+    motifWeights: ['bellbirdClang', 'bellbirdClang', 'bellbirdClang']
+  },
+  guacharo: {
+    name: 'Guácharo',
+    baseFreq: 980,
+    pitchSemitones: 0,
+    syrinx: { dualVoice: 0.52, harmonicRichness: 0.82 },
+    airsacs: { pressure: 1.25, tempo: 1.15 },
+    trachea: { resonance: 0.62, lengthFactor: 1.12 },
+    throat: { filterTracking: 0.55, openness: 0.72 },
+    beak: { aperture: 0.9, beakMod: 0.85 },
+    head: { vibratoDepth: 0.14, vibratoRate: 11 },
+    motifWeights: ['guacharoClicks', 'guacharoClicks', 'guacharoSquawk']
+  },
+  cuco: {
+    name: 'Cuco europeo',
+    baseFreq: 690,
+    pitchSemitones: 0,
+    syrinx: { dualVoice: 0.1, harmonicRichness: 0.14 },
+    airsacs: { pressure: 0.95, tempo: 0.92 },
+    trachea: { resonance: 0.78, lengthFactor: 1.18 },
+    throat: { filterTracking: 0.9, openness: 0.66 },
+    beak: { aperture: 0.62, beakMod: 0.45 },
+    head: { vibratoDepth: 0.15, vibratoRate: 6 },
+    motifWeights: ['cuckooCall', 'cuckooCall', 'whistle']
+  },
+  cuervo: {
+    name: 'Cuervo común',
+    baseFreq: 175,
+    pitchSemitones: 0,
+    syrinx: { dualVoice: 0.42, harmonicRichness: 0.84 },
+    airsacs: { pressure: 1.32, tempo: 0.78 },
+    trachea: { resonance: 0.86, lengthFactor: 1.36 },
+    throat: { filterTracking: 0.58, openness: 0.52 },
+    beak: { aperture: 0.82, beakMod: 0.7 },
+    head: { vibratoDepth: 0.12, vibratoRate: 9 },
+    motifWeights: ['ravenCroak', 'ravenCroak', 'honk']
+  },
+  gaviota: {
+    name: 'Gaviota argéntea',
+    baseFreq: 1320,
+    pitchSemitones: 0,
+    syrinx: { dualVoice: 0.48, harmonicRichness: 0.68 },
+    airsacs: { pressure: 1.28, tempo: 0.96 },
+    trachea: { resonance: 0.76, lengthFactor: 1.15 },
+    throat: { filterTracking: 0.72, openness: 0.78 },
+    beak: { aperture: 0.9, beakMod: 0.82 },
+    head: { vibratoDepth: 0.22, vibratoRate: 13 },
+    motifWeights: ['seagullLaugh', 'seagullCry', 'seagullLaugh']
   }
 };
 
@@ -438,7 +510,15 @@ export class BirdAudioEngine {
       macawSquawk: ['Grito armónico de guacamaya', () => this._synthMacawSquawk(now, tempo)],
       macawCall: ['Llamado en vuelo «¡Raa-kraa!»', () => this._synthMacawCall(now, tempo)],
       owlHoot: ['Ululato nocturno grave', () => this._synthOwlHoot(now, tempo)],
-      hummingbirdChatter: ['Chisporroteo ultra-agudo', () => this._synthHummingbirdChatter(now, tempo)]
+      hummingbirdChatter: ['Chisporroteo ultra-agudo', () => this._synthHummingbirdChatter(now, tempo)],
+      azulejoChatter: ['Charla sibilante aguda «tsi-tsui-tsi»', () => this._synthAzulejoChatter(now, tempo)],
+      bellbirdClang: ['Campanada metálica «¡Klang!»', () => this._synthBellbirdClang(now, tempo)],
+      guacharoClicks: ['Clicks de ecolocalización cavernícola', () => this._synthGuacharoClicks(now, tempo)],
+      guacharoSquawk: ['Graznido cavernícola resonante', () => this._synthGuacharoSquawk(now, tempo)],
+      cuckooCall: ['Intervalo puro «¡Cu-cú!»', () => this._synthCuckooCall(now, tempo)],
+      ravenCroak: ['Graznido gutural grave «¡Kraaa!»', () => this._synthRavenCroak(now, tempo)],
+      seagullCry: ['Llamado marino «¡Kiii-ooo!»', () => this._synthSeagullCry(now, tempo)],
+      seagullLaugh: ['Risa costera «¡Kyo-kyo-kyaa!»', () => this._synthSeagullLaugh(now, tempo)]
     };
 
     if (type === 'mimidMimicry') {
@@ -1226,6 +1306,215 @@ export class BirdAudioEngine {
     return t - now;
   }
 
+  _synthAzulejoChatter(now, tempo) {
+    const base = this.getEffectiveBaseFreq();
+    let t = now;
+    const count = 4 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < count; i++) {
+      const dur = (0.048 + Math.random() * 0.032) / tempo;
+      const startF = base * (0.9 + Math.random() * 0.28);
+      const isRise = i % 2 === 0;
+      const endF = isRise ? startF * (1.14 + Math.random() * 0.1) : startF * (0.82 + Math.random() * 0.08);
+      this._synthSyllable(t, dur, startF, endF, {
+        fmScale: 0.18,
+        dualRatio: 1.04 + Math.random() * 0.04,
+        shape: isRise ? 'arc' : 'drop',
+        arcDepth: 0.08
+      });
+      t += dur + (0.028 + Math.random() * 0.024) / tempo;
+    }
+    return t - now;
+  }
+
+  _synthBellbirdClang(now, tempo) {
+    const base = this.getEffectiveBaseFreq();
+    let t = now;
+    // Optional wooden pre-knock ("¡Bok!") before the anvil-like bell strike
+    if (Math.random() > 0.35) {
+      const preDur = 0.055 / tempo;
+      this._synthSyllable(t, preDur, base * 0.56, base * 0.44, {
+        fmScale: 0.45,
+        fmRatio: 1.414,
+        dualRatio: 1.38,
+        shape: 'drop'
+      });
+      t += preDur + 0.085 / tempo;
+    }
+
+    const hits = Math.random() > 0.55 ? 2 : 1;
+    for (let i = 0; i < hits; i++) {
+      const dur = (i === 0 ? 0.44 : 0.32) / tempo;
+      const f = base * (1 + (Math.random() - 0.5) * 0.02);
+      // Sharp percussive transient + inharmonic bell synthesis
+      this._synthSyllable(t, 0.024, f * 1.45, f, {
+        fmScale: 0.72,
+        fmRatio: 1.414,
+        dualRatio: 1.98,
+        shape: 'drop',
+        exactPitch: true
+      });
+      this._synthSyllable(t, dur, f * 1.01, f * 0.99, {
+        fmScale: 0.54,
+        fmRatio: 1.414,
+        dualRatio: 2.01,
+        shape: 'flat',
+        exactPitch: true
+      });
+      t += dur + 0.14 / tempo;
+    }
+    return t - now;
+  }
+
+  _synthGuacharoClicks(now, tempo) {
+    const base = this.getEffectiveBaseFreq();
+    const clickCount = 8 + Math.floor(Math.random() * 6);
+    const pressure = this.params.airsacs.pressure;
+    let t = now;
+
+    for (let i = 0; i < clickCount; i++) {
+      const clickDur = 0.018;
+      // Accelerate slightly in middle of echolocation burst
+      const progress = i / Math.max(1, clickCount - 1);
+      const gap = (0.085 - 0.042 * Math.sin(progress * Math.PI) + (Math.random() - 0.5) * 0.018) / tempo;
+
+      const panner = this.ctx.createStereoPanner();
+      panner.pan.setValueAtTime(
+        Math.max(-0.9, Math.min(0.9, this.currentPan + (Math.random() - 0.5) * 0.12)),
+        t
+      );
+
+      const clickGain = this.ctx.createGain();
+      const peakGain = Math.min(0.65, 0.34 * pressure * (0.85 + Math.random() * 0.3));
+      clickGain.gain.setValueAtTime(0.0001, t);
+      clickGain.gain.linearRampToValueAtTime(peakGain, t + 0.002);
+      clickGain.gain.exponentialRampToValueAtTime(0.0001, t + clickDur);
+
+      // Broadband cave echolocation noise burst (1.5 - 8+ kHz)
+      const noiseSrc = this.ctx.createBufferSource();
+      noiseSrc.buffer = this.noiseBuffer;
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(this._clampFreq(2400 + Math.random() * 2400), t);
+      bp.Q.setValueAtTime(0.85, t);
+      noiseSrc.connect(bp);
+      bp.connect(clickGain);
+
+      // Micro-oscillator sonar transient pulse
+      const osc = this.ctx.createOscillator();
+      osc.type = 'triangle';
+      const fStart = this._clampFreq(base * (1.8 + Math.random() * 0.8));
+      const fEnd = this._clampFreq(base * 0.72);
+      osc.frequency.setValueAtTime(fStart, t);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, fEnd), t + 0.014);
+      const oscGain = this.ctx.createGain();
+      oscGain.gain.setValueAtTime(0.55, t);
+      osc.connect(oscGain);
+      oscGain.connect(clickGain);
+
+      clickGain.connect(panner);
+      panner.connect(this.masterGain);
+
+      const noiseOffset = Math.random() * Math.max(0.1, this.noiseBuffer.duration - 0.05);
+      noiseSrc.start(t, noiseOffset, clickDur + 0.008);
+      osc.start(t);
+      osc.stop(t + clickDur + 0.008);
+
+      this.telemetry.pitchHz = fStart;
+      t += Math.max(0.028, gap);
+    }
+    return t - now;
+  }
+
+  _synthGuacharoSquawk(now, tempo) {
+    const base = this.getEffectiveBaseFreq();
+    let t = now;
+    const dur = 0.28 / tempo;
+    this._synthNasalCall(t, dur, base * 0.76, base * 0.88, base * 0.56, 1450, 82);
+    t += dur + 0.08 / tempo;
+    // Follow guttural cave screech with 3 sonar clicks
+    for (let i = 0; i < 3; i++) {
+      this._synthSyllable(t, 0.016, base * 2.1, base * 0.9, {
+        fmScale: 0.4,
+        dualRatio: 1.5,
+        shape: 'drop'
+      });
+      t += 0.058 / tempo;
+    }
+    return t - now;
+  }
+
+  _synthCuckooCall(now, tempo) {
+    const base = this.getEffectiveBaseFreq();
+    let t = now;
+    const pairs = Math.random() > 0.6 ? 2 : 1;
+    const intervalRatio = Math.random() > 0.45 ? 0.7937 : 0.8409; // Minor or major 3rd down
+    for (let i = 0; i < pairs; i++) {
+      const f1 = base * (0.99 + Math.random() * 0.02);
+      const f2 = f1 * intervalRatio;
+      const d1 = 0.14 / tempo;
+      const d2 = 0.24 / tempo;
+      this._synthSyllable(t, d1, f1 * 0.98, f1, {
+        fmScale: 0.06,
+        dualRatio: 1.002,
+        shape: 'arc',
+        arcDepth: 0.03,
+        exactPitch: true
+      });
+      t += d1 + 0.15 / tempo;
+      this._synthSyllable(t, d2, f2, f2 * 0.96, {
+        fmScale: 0.07,
+        dualRatio: 1.002,
+        shape: 'drop',
+        exactPitch: true
+      });
+      t += d2 + (i < pairs - 1 ? 0.4 / tempo : 0.12);
+    }
+    return t - now;
+  }
+
+  _synthRavenCroak(now, tempo) {
+    const base = this.getEffectiveBaseFreq();
+    let t = now;
+    const count = 1 + Math.floor(Math.random() * 2);
+    for (let i = 0; i < count; i++) {
+      const dur = (0.34 + Math.random() * 0.12) / tempo;
+      const f = base * (0.95 + Math.random() * 0.12);
+      this._synthNasalCall(t, dur, f * 1.04, f * 1.1, f * 0.86, 780 + Math.random() * 140, 34);
+      t += dur + (0.22 + Math.random() * 0.08) / tempo;
+    }
+    return t - now;
+  }
+
+  _synthSeagullCry(now, tempo) {
+    const base = this.getEffectiveBaseFreq();
+    let t = now;
+    const dur = 0.46 / tempo;
+    const f0 = base * (0.95 + Math.random() * 0.1);
+    this._synthNasalCall(t, dur, f0 * 0.96, f0 * 1.26, f0 * 0.74, 2250, 64);
+    t += dur + 0.14 / tempo;
+    return t - now;
+  }
+
+  _synthSeagullLaugh(now, tempo) {
+    const base = this.getEffectiveBaseFreq();
+    let t = now;
+    const notes = [
+      { mult: 0.86, dur: 0.11 },
+      { mult: 1.12, dur: 0.14 },
+      { mult: 1.18, dur: 0.15 },
+      { mult: 1.05, dur: 0.13 },
+      { mult: 0.92, dur: 0.11 },
+      { mult: 0.78, dur: 0.14 }
+    ];
+    for (const n of notes) {
+      const d = n.dur / tempo;
+      const f = base * n.mult * (0.97 + Math.random() * 0.06);
+      this._synthNasalCall(t, d, f * 0.9, f * 1.08, f * 0.82, 2350, 64);
+      t += d + 0.055 / tempo;
+    }
+    return t - now;
+  }
+
   /**
    * Starts a sustained bird vocalization at an exact musical frequency (piano key),
    * supporting real-time modulation via updateLiveParams().
@@ -1240,7 +1529,12 @@ export class BirdAudioEngine {
     const freqHz = this.getTransposedNoteFreq(baseNoteHz);
     const { syrinx, trachea, throat, beak, airsacs, head } = this.params;
     const isWaterfowl =
-      this.speciesKey === 'duck' || this.speciesKey === 'goose' || this.speciesKey === 'guacamaya';
+      this.speciesKey === 'duck' ||
+      this.speciesKey === 'goose' ||
+      this.speciesKey === 'guacamaya' ||
+      this.speciesKey === 'guacharo' ||
+      this.speciesKey === 'cuervo' ||
+      this.speciesKey === 'gaviota';
     const targetFilterFreq = isWaterfowl ? Math.min(12000, Math.max(950, freqHz * 1.35)) : freqHz;
 
     const tracheaFilter = this.ctx.createBiquadFilter();
@@ -1297,7 +1591,15 @@ export class BirdAudioEngine {
 
       const roughOsc = this.ctx.createOscillator();
       const roughGain = this.ctx.createGain();
-      const roughHz = this.speciesKey === 'goose' ? 42 : this.speciesKey === 'guacamaya' ? 72 : 58;
+      const roughMap = {
+        cuervo: 34,
+        goose: 42,
+        duck: 58,
+        gaviota: 64,
+        guacamaya: 72,
+        guacharo: 82
+      };
+      const roughHz = roughMap[this.speciesKey] ?? 58;
       roughOsc.frequency.setValueAtTime(roughHz, now);
       roughGain.gain.setValueAtTime(freqHz * 0.11 * (0.4 + syrinx.harmonicRichness), now);
       roughOsc.connect(roughGain);

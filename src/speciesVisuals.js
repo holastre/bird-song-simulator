@@ -515,5 +515,234 @@ export const SPECIES_VISUALS = {
       tailTips: false,
       neckCollar: false
     }
+  },
+
+  azulejo: {
+    label: 'Azulejo de jardín · Thraupis episcopus',
+    habitat: 'forest',
+    tracheaPath: 'M 249 158 L 273 206',
+    bodyGrad: ['#bfdbfe', '#60a5fa', '#3b82f6'],
+    bellyGrad: ['#eff6ff', '#93c5fd'],
+    wingGrad: ['#2563eb', '#1e40af'],
+    tailColors: ['#1d4ed8', '#2563eb'],
+    legsColor: '#64748b',
+    beak: {
+      upperPath: 'M 218 103 L 166 115 L 214 119 Z',
+      lowerPath: 'M 214 119 L 171 121 L 218 128 Z',
+      upperFill: '#334155',
+      lowerFill: '#1e293b',
+      stroke: '#0f172a'
+    },
+    bodyPath:
+      'M 215 130 C 201 100, 226 66, 264 66 C 298 66, 322 90, 326 122 C 360 156, 416 198, 434 260 C 420 298, 378 326, 322 326 C 262 326, 218 282, 212 224 C 210 186, 213 156, 215 130 Z',
+    bellyPath:
+      'M 218 160 C 208 202, 215 272, 268 308 C 306 326, 350 318, 372 298 C 328 286, 276 242, 256 180 Z',
+    wingPath:
+      'M 284 168 C 342 162, 408 200, 438 266 C 402 272, 340 256, 294 220 C 276 204, 272 180, 284 168 Z',
+    tail1Path: 'M 404 276 L 552 326 L 540 346 L 390 300 Z',
+    tail2Path: 'M 412 268 L 566 308 L 556 328 L 400 288 Z',
+    features: {
+      eyeRing: false,
+      eyeBrow: false,
+      headCap: false,
+      eyeMask: false,
+      throatBib: false,
+      earTufts: false,
+      wingBars: false,
+      tailTips: false,
+      neckCollar: false
+    }
+  },
+
+  campanero: {
+    label: 'Pájaro campanero · Procnias averano',
+    habitat: 'forest',
+    tracheaPath: 'M 248 156 Q 266 184 276 208',
+    bodyGrad: ['#f8fafc', '#e2e8f0', '#cbd5e1'],
+    bellyGrad: ['#ffffff', '#e2e8f0'],
+    wingGrad: ['#1f2937', '#090d16'],
+    tailColors: ['#cbd5e1', '#e2e8f0'],
+    legsColor: '#3f3f46',
+    beak: {
+      upperPath: 'M 219 101 L 152 115 L 214 119 Z',
+      lowerPath: 'M 214 119 L 156 121 L 219 130 Z',
+      upperFill: '#18181b',
+      lowerFill: '#09090b',
+      stroke: '#000000'
+    },
+    bodyPath:
+      'M 213 128 C 196 96, 224 58, 266 58 C 306 58, 334 86, 340 120 C 378 156, 438 202, 456 268 C 438 308, 392 334, 326 334 C 258 334, 212 288, 208 224 C 206 184, 210 154, 213 128 Z',
+    bellyPath:
+      'M 216 162 C 204 208, 212 278, 270 315 C 310 335, 358 325, 384 302 C 334 292, 278 246, 256 180 Z',
+    wingPath:
+      'M 288 166 C 352 158, 424 200, 458 274 C 418 280, 350 262, 298 222 C 276 204, 274 178, 288 166 Z',
+    tail1Path: 'M 412 280 L 560 326 L 548 346 L 398 302 Z',
+    tail2Path: 'M 420 272 L 574 308 L 564 328 L 408 292 Z',
+    features: {
+      eyeRing: false,
+      eyeBrow: false,
+      headCap: true,
+      headCapFill: '#6b3e26',
+      eyeMask: false,
+      throatBib: false,
+      earTufts: false,
+      wingBars: false,
+      tailTips: false,
+      neckCollar: false,
+      wattleBeard: true
+    }
+  },
+
+  guacharo: {
+    label: 'Guácharo · Steatornis caripensis',
+    habitat: 'forest',
+    tracheaPath: 'M 248 158 Q 264 184 275 208',
+    bodyGrad: ['#8b4513', '#6e351c', '#4a2110'],
+    bellyGrad: ['#9a5233', '#6b361f'],
+    wingGrad: ['#7c3f23', '#3e1b0d'],
+    tailColors: ['#5c2d19', '#733a22'],
+    legsColor: '#9c7061',
+    beak: {
+      upperPath: 'M 220 100 C 194 98, 166 105, 152 122 C 166 120, 184 119, 214 119 Z',
+      lowerPath: 'M 214 119 L 164 121 L 218 128 Z',
+      upperFill: '#4a3728',
+      lowerFill: '#36261b',
+      stroke: '#1e140d'
+    },
+    bodyPath:
+      'M 212 130 C 196 98, 224 60, 266 60 C 306 60, 334 88, 340 122 C 378 156, 442 204, 460 270 C 442 310, 394 336, 326 336 C 258 336, 212 288, 208 226 C 206 186, 210 156, 212 130 Z',
+    bellyPath:
+      'M 216 162 C 206 208, 214 278, 270 315 C 310 335, 358 325, 384 302 C 334 292, 278 246, 256 180 Z',
+    wingPath:
+      'M 288 168 C 354 158, 428 202, 464 276 C 422 282, 350 264, 296 222 C 276 204, 274 178, 288 168 Z',
+    tail1Path: 'M 416 280 L 606 346 L 592 368 L 400 306 Z',
+    tail2Path: 'M 424 270 L 620 324 L 610 346 L 410 292 Z',
+    features: {
+      eyeRing: false,
+      eyeBrow: false,
+      headCap: false,
+      eyeMask: false,
+      throatBib: false,
+      earTufts: false,
+      wingBars: true,
+      tailTips: false,
+      neckCollar: false,
+      irisColor: '#1e3a8a'
+    }
+  },
+
+  cuco: {
+    label: 'Cuco europeo · Cuculus canorus',
+    habitat: 'forest',
+    tracheaPath: 'M 248 158 Q 264 184 275 208',
+    bodyGrad: ['#94a3b8', '#64748b', '#475569'],
+    bellyGrad: ['#f1f5f9', '#cbd5e1'],
+    wingGrad: ['#64748b', '#334155'],
+    tailColors: ['#475569', '#64748b'],
+    legsColor: '#f59e0b',
+    beak: {
+      upperPath: 'M 218 102 C 194 103, 166 108, 152 117 L 214 118 Z',
+      lowerPath: 'M 214 118 L 158 120 L 218 127 Z',
+      upperFill: '#475569',
+      lowerFill: '#ca8a04',
+      stroke: '#1e293b'
+    },
+    bodyPath:
+      'M 215 128 C 200 98, 226 64, 264 64 C 300 64, 326 88, 332 120 C 368 156, 428 202, 446 266 C 430 306, 384 332, 324 332 C 258 332, 214 286, 209 224 C 207 185, 211 154, 215 128 Z',
+    bellyPath:
+      'M 216 162 C 206 208, 214 278, 270 315 C 310 335, 358 325, 382 302 C 334 292, 278 246, 256 180 Z',
+    wingPath:
+      'M 288 166 C 350 158, 422 200, 456 274 C 416 280, 348 262, 296 222 C 276 204, 274 178, 288 166 Z',
+    tail1Path: 'M 412 280 L 604 342 L 590 362 L 396 305 Z',
+    tail2Path: 'M 420 272 L 616 320 L 606 340 L 406 292 Z',
+    features: {
+      eyeRing: true,
+      eyeRingStroke: '#facc15',
+      irisColor: '#facc15',
+      eyeBrow: false,
+      headCap: false,
+      eyeMask: false,
+      throatBib: false,
+      earTufts: false,
+      wingBars: false,
+      tailTips: true,
+      neckCollar: false
+    }
+  },
+
+  cuervo: {
+    label: 'Cuervo común · Corvus corax',
+    habitat: 'forest',
+    tracheaPath: 'M 246 154 C 228 176, 288 188, 274 210',
+    bodyGrad: ['#27272a', '#18181b', '#09090b'],
+    bellyGrad: ['#1f1f23', '#09090b'],
+    wingGrad: ['#312e81', '#09090b'],
+    tailColors: ['#09090b', '#18181b'],
+    legsColor: '#18181b',
+    beak: {
+      upperPath: 'M 220 94 C 190 95, 148 103, 130 118 L 214 119 Z',
+      lowerPath: 'M 214 119 L 136 121 L 220 132 Z',
+      upperFill: '#18181b',
+      lowerFill: '#09090b',
+      stroke: '#000000'
+    },
+    bodyPath:
+      'M 212 126 C 194 92, 222 54, 266 54 C 308 54, 336 84, 342 122 C 380 158, 448 202, 470 270 C 452 314, 404 340, 326 340 C 254 340, 206 294, 202 230 C 200 186, 206 154, 212 126 Z',
+    bellyPath:
+      'M 214 160 C 202 208, 210 280, 268 318 C 308 338, 362 330, 392 306 C 340 294, 278 246, 254 178 Z',
+    wingPath:
+      'M 288 164 C 356 154, 434 200, 470 276 C 424 284, 352 264, 296 224 C 274 206, 272 178, 288 164 Z',
+    tail1Path: 'M 422 280 L 600 340 L 584 364 L 404 308 Z',
+    tail2Path: 'M 430 270 L 614 316 L 602 340 L 414 294 Z',
+    features: {
+      eyeRing: false,
+      eyeBrow: false,
+      headCap: false,
+      eyeMask: false,
+      throatBib: false,
+      earTufts: false,
+      wingBars: false,
+      tailTips: false,
+      neckCollar: false
+    }
+  },
+
+  gaviota: {
+    label: 'Gaviota argéntea · Larus argentatus',
+    habitat: 'pond',
+    tracheaPath: 'M 247 156 C 234 176, 284 186, 274 208',
+    bodyGrad: ['#f8fafc', '#cbd5e1', '#94a3b8'],
+    bellyGrad: ['#ffffff', '#f1f5f9'],
+    wingGrad: ['#94a3b8', '#334155'],
+    tailColors: ['#e2e8f0', '#f8fafc'],
+    legsColor: '#fda4af',
+    beak: {
+      upperPath: 'M 219 99 C 190 100, 148 106, 134 119 C 148 119, 178 119, 214 119 Z',
+      lowerPath: 'M 214 119 L 144 121 C 148 126, 160 128, 172 128 L 219 128 Z',
+      upperFill: '#facc15',
+      lowerFill: '#eab308',
+      stroke: '#a16207'
+    },
+    bodyPath:
+      'M 215 128 C 198 96, 224 60, 265 60 C 302 60, 328 88, 332 124 C 368 158, 440 198, 466 260 C 452 308, 404 336, 326 336 C 254 336, 210 292, 206 230 C 204 188, 210 156, 215 128 Z',
+    bellyPath:
+      'M 214 158 C 202 206, 210 276, 268 314 C 306 336, 358 326, 386 302 C 334 292, 276 244, 254 176 Z',
+    wingPath:
+      'M 288 172 C 356 164, 430 198, 464 262 C 422 274, 348 260, 294 224 C 274 210, 274 184, 288 172 Z',
+    tail1Path: 'M 434 268 L 562 288 L 552 310 L 420 296 Z',
+    tail2Path: 'M 442 258 L 574 268 L 564 290 L 428 282 Z',
+    features: {
+      eyeRing: true,
+      eyeRingStroke: '#f59e0b',
+      irisColor: '#fde047',
+      eyeBrow: false,
+      headCap: false,
+      eyeMask: false,
+      throatBib: false,
+      earTufts: false,
+      wingBars: false,
+      tailTips: false,
+      neckCollar: false
+    }
   }
 };
